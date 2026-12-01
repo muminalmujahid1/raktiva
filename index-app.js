@@ -1,34 +1,26 @@
-/* ===== RAKTIVA app logic (Firebase) — index.html-এর জন্য ===== */
+/* ===== RAKTIVA app logic (Single Account, Direct Activation, No Admin) ===== */
 (function(){
 const S=window.RStore;
-Object.assign(EN,{
-'পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)':'Password (at least 6 characters)','পাসওয়ার্ড আবার দিন':'Confirm password',
-'আবেদনে দেওয়া মোবাইল নম্বরই আপনার Login ID।':'The mobile number you applied with is your Login ID.',
-'আমার প্যানেলে যান':'Go to my panel','অ্যাকাউন্টের ধরন':'Account type','রক্তদাতা (রক্ত দিন)':'Blood donor (Give blood)','রক্তগ্রহীতা (রক্ত নিন)':'Blood requester (Need blood)',
-'আমার আবেদন':'My Requests','কীভাবে কাজ করে':'How it works','অ্যাকাউন্ট খুলুন':'Create an account','NID দিয়ে পরিচয় জমা দিন':'Submit your identity with NID','যাচাই ও অনুমোদন':'Verification & approval','অ্যাডমিন তথ্য যাচাই করে অনুমোদন দেন':'The admin verifies and approves','রক্ত দিন বা নিন':'Give or get blood','অনুমোদিত অনুরোধে সরাসরি যোগাযোগ করুন':'Contact directly on approved requests','সব রক্তের গ্রুপের রক্তদাতা ও রক্তগ্রহীতা এক জায়গায়। আপনার তথ্য নিরাপদ।':'Donors and requesters of every blood group in one place. Your data is safe.',
-'আপনার তথ্য নিরাপদ সার্ভারে সংরক্ষিত থাকে। মোবাইল নম্বরই আপনার Login ID।':'Your data is stored on a secure server. Your mobile number is your Login ID.',
-'আপনার ব্যক্তিগত তথ্য প্রকাশ্যে দেখানো হবে না।':'Your personal information is never shown publicly.',
-'সঠিক তথ্য দিন। আবেদন জমা দিলেই অ্যাকাউন্ট সক্রিয় হবে।':'Please provide correct information. Your account will be active as soon as you submit.',
-'কিছু সাধারণ তথ্য দিন':'Provide some basic information','সাথে সাথে চালু':'Active instantly','আবেদন জমা দিলেই অ্যাকাউন্ট চালু হয়':'Your account is active as soon as you submit',
-'রক্তের আবেদনে সরাসরি যোগাযোগ করুন':'Contact directly on blood requests',
-'রক্তদানের চিকিৎসাগত যোগ্যতা হাসপাতাল বা ব্লাড ব্যাংকে নিশ্চিত করুন।':'Confirm medical eligibility to donate at a hospital or blood bank.'
-});
-/* ডিফল্ট ভাষা বাংলা */
+const DAY_MS=86400000;
+const ELIGIBILITY_DAYS=90; // ৩ মাস = ৯০ দিন
+
 let saved=null;try{saved=localStorage.getItem('raktiva_lang')}catch(e){}
 if(!saved){lang='bn'}
-/* ডেমো-মোডের নোট বদলে দিন */
-const ln=document.querySelector('#loginModal .note');if(ln)ln.textContent='আপনার তথ্য নিরাপদ সার্ভারে সংরক্ষিত থাকে। মোবাইল নম্বরই আপনার Login ID।';
-const rn=document.querySelector('#register .note');if(rn)rn.textContent='আপনার ব্যক্তিগত তথ্য প্রকাশ্যে দেখানো হবে না।';
 
-let me=null,mine=[],open=[],offs=[],offOpen=null,registering=false,goAfter=false,wantType=null;
+let me=null,allPosts=[],allDonors=[],offs=[],registering=false,goAfter=false,feedTab='all';
+window.raktivaLoggedIn=false;
+
 const L=(bn,en)=>lang==='en'?en:bn;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=n=>lang==='bn'?String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]):String(n);
-const fmt=(v,withYear)=>{const d=new Date(v);if(isNaN(d))return esc(v);const o=withYear?{day:'numeric',month:'long',year:'numeric'}:{day:'numeric',month:'long',hour:'numeric',minute:'2-digit'};return d.toLocaleString(lang==='bn'?'bn-BD':'en-GB',o)};
-const AUTHED=['donor','requests','notifications','profile'];
-const stAcc={pending:['যাচাই অপেক্ষমাণ','Verification pending','pending'],approved:['সক্রিয়','Active',''],rejected:['আবেদন বাতিল','Application rejected','pending'],info:['আরও তথ্য প্রয়োজন','More info needed','pending']};
-const stReq={pending:['অনুমোদনের অপেক্ষায়','Awaiting approval','gold'],approved:['সক্রিয়','Active','blue'],rejected:['বাতিল','Rejected','gray'],fulfilled:['পূরণ হয়েছে','Fulfilled','green']};
+const fmt=(v,withYear)=>{
+ if(!v)return '';
+ const d=new Date(v);if(isNaN(d))return esc(v);
+ const o=withYear?{day:'numeric',month:'long',year:'numeric'}:{day:'numeric',month:'long',hour:'numeric',minute:'2-digit'};
+ return d.toLocaleString(lang==='bn'?'bn-BD':'en-GB',o);
+};
+const AUTHED=['feed','search','notifications','profile'];
 const digits=s=>String(s).replace(/[০-৯]/g,c=>'০১২৩৪৫৬৭৮৯'.indexOf(c)).replace(/\D/g,'');
 const normMobile=s=>{let d=digits(s);if(d.length===13&&d.startsWith('88'))d=d.slice(2);return d};
 const validMobile=m=>/^01[3-9]\d{8}$/.test(m);
@@ -36,165 +28,444 @@ const onErr=e=>{console.error(e);if(e&&e.code==='permission-denied')toast(S.errM
 
 if(!S.configured())setTimeout(()=>toast(L('Firebase কনফিগ বসানো হয়নি।','Firebase config is missing.')),500);
 
-/* screen guard */
+/* ---------- ৩ মাসের যোগ্যতা যাচাই হেল্পার ---------- */
+function checkEligibility(user){
+ if(!user)return {eligible:false,nextDate:null,daysLeft:0};
+ if(user.everDonated==='no')return {eligible:true,nextDate:null,daysLeft:0};
+ if(user.everDonated==='yes'&&user.lastDonateDate){
+  const last=new Date(user.lastDonateDate+'T00:00:00');
+  if(!isNaN(last)){
+   const nextMs=last.getTime()+ELIGIBILITY_DAYS*DAY_MS;
+   const now=Date.now();
+   if(now>=nextMs)return {eligible:true,nextDate:new Date(nextMs),daysLeft:0};
+   const daysLeft=Math.ceil((nextMs-now)/DAY_MS);
+   return {eligible:false,nextDate:new Date(nextMs),daysLeft};
+  }
+ }
+ return {eligible:false,nextDate:null,daysLeft:0,incomplete:true};
+}
+
+/* ---------- Screen & Modal Controls ---------- */
 const _show=showScreen;
 showScreen=function(id,el){
  if(AUTHED.includes(id)&&!me)id='home';
- if(id==='donor'&&me&&me.type==='requester')id='requests';
- if(id==='requests'&&me&&me.type==='donor')id='donor';
  _show(id,el);
  if(AUTHED.includes(id))renderAll();
 };
-openLogin=function(){if(me){showScreen(me.type==='donor'?'donor':'requests');return}$('loginModal').classList.add('open')};
-const _openReq=openRequest;
-openRequest=function(){
- if(!me||me.status!=='approved'){toast(L('আপনার অ্যাকাউন্ট অনুমোদনের পর রক্তের আবেদন করতে পারবেন।','You can request blood once your account is approved.'));return}
- if(me.type!=='requester'){toast(L('রক্তের আবেদন শুধু রক্তগ্রহীতা অ্যাকাউন্ট থেকে করা যায়।','Blood requests can only be made from a requester account.'));return}
- _openReq();
+openLogin=function(){
+ if(me){showScreen('feed');return}
+ $('loginModal').classList.add('open');
+};
+window.openPostModal=function(kind){
+ if(!me){toast(L('পোস্ট করতে আগে লগইন করুন।','Please log in first to post.'));return}
+ switchPostForm(kind||'need');
+ if(me.blood&&$('givePostBlood'))$('givePostBlood').value=me.blood;
+ if((me.upazila||me.district)&&$('givePostArea'))$('givePostArea').value=[me.upazila,me.district].filter(Boolean).join(', ');
+ $('postModal').classList.add('open');
+};
+window.switchPostForm=function(kind){
+ const isNeed=kind==='need';
+ $('tabNeedBtn').classList.toggle('active',isNeed);
+ $('tabGiveBtn').classList.toggle('active',!isNeed);
+ $('needBloodForm').style.display=isNeed?'block':'none';
+ $('giveBloodForm').style.display=isNeed?'none':'block';
+ $('postModalTitle').textContent=isNeed?L('রক্ত নেওয়ার আবেদন / পোস্ট','Request Blood Post'):L('রক্ত দেওয়ার পোস্ট','Donate Blood Post');
+};
+window.setFeedTab=function(tab,btn){
+ feedTab=tab;
+ document.querySelectorAll('[data-feedtab]').forEach(b=>b.classList.toggle('active',b===btn));
+ renderPosts();
 };
 toggleLanguage=function(){lang=lang==='en'?'bn':'en';try{localStorage.setItem('raktiva_lang',lang)}catch(e){}applyLang();renderAll()};
-window.logout=function(){S.logout('user').catch(()=>{});me=null;showScreen('home');renderAll()};
+window.logout=function(){S.logout('user').catch(()=>{});me=null;window.raktivaLoggedIn=false;showScreen('home');renderAll()};
 
 /* ---------- Firebase সংযোগ ---------- */
-function stopAll(){offs.forEach(f=>f());offs=[];if(offOpen){offOpen();offOpen=null}}
+function stopAll(){offs.forEach(f=>f());offs=[]}
 S.onAuth('user',user=>{
- stopAll();me=null;mine=[];open=[];
+ stopAll();me=null;allPosts=[];allDonors=[];window.raktivaLoggedIn=false;
  if(!user){renderAll();return}
+ window.raktivaLoggedIn=true;
  offs.push(S.watchProfile(user.uid,p=>{
   if(!p){
    me=null;
-   if(!registering){toast(L('প্রোফাইল পাওয়া যায়নি। আবার আবেদন করুন।','Profile not found. Please apply again.'));S.logout('user').catch(()=>{})}
+   if(!registering){toast(L('প্রোফাইল পাওয়া যায়নি। নতুন অ্যাকাউন্ট খুলুন।','Profile not found. Please register.'));S.logout('user').catch(()=>{})}
    renderAll();return;
   }
-  /* লগইনের সময় বাছা ধরনের সাথে অ্যাকাউন্টের ধরন না মিললে বের করে দেওয়া হবে */
-  if(wantType&&p.type!==wantType){
-   wantType=null;goAfter=false;me=null;
-   toast(L('Login ID, পাসওয়ার্ড বা অ্যাকাউন্টের ধরন সঠিক নয়।','Incorrect Login ID, password or account type.'));
-   S.logout('user').catch(()=>{});
-   renderAll();return;
-  }
-  wantType=null;
   me=p;
-  const isDonorOk=me.status==='approved'&&me.type==='donor';
-  if(isDonorOk&&!offOpen)offOpen=S.watchOpen(r=>{open=r;renderAll()},onErr);
-  if(!isDonorOk&&offOpen){offOpen();offOpen=null;open=[]}
   renderAll();
-  if(goAfter){goAfter=false;showScreen(me.type==='donor'?'donor':'requests')}
+  if(goAfter){goAfter=false;showScreen('feed')}
  },onErr));
- offs.push(S.watchMine(user.uid,r=>{mine=r;renderAll()},onErr));
+ offs.push(S.watchPosts(list=>{allPosts=list;renderPosts();renderNotifs()},onErr));
+ offs.push(S.watchDonors(list=>{allDonors=list;renderDonors()},onErr));
 }).catch(onErr);
 
-/* ---------- rendering ---------- */
+/* ---------- Rendering ---------- */
 function renderAll(){
  $('loginWideBtn').textContent=me?T('আমার প্যানেলে যান'):T('লগইন');
- if(!me){const cur=document.querySelector('.screen.active');if(cur&&AUTHED.includes(cur.id))_show('home');document.getElementById('bottomnav').classList.remove('show');return}
- document.querySelectorAll('.navitem[data-for]').forEach(n=>{n.style.display=n.dataset.for===me.type?'':'none'});
- renderDonor();renderRequests();renderNotifs();renderProfile();
-}
-function noteHtml(n){return n?`<div class="note"><b>${L('অ্যাডমিনের নোট','Admin note')}:</b> ${esc(n)}</div>`:''}
-function renderDonor(){
- if(me.type!=='donor')return;
- $('donorBlood').textContent=me.blood||'♥';
- $('donorName').textContent=me.name;
- $('donorArea').textContent=[me.upazila,me.district].filter(Boolean).join(', ');
- const st=stAcc[me.status]||stAcc.pending,tg=$('donorTag');tg.className='tag'+(st[2]?' '+st[2]:'');tg.textContent=L(st[0],st[1]);
- $('availability').classList.toggle('on',me.available!==false);
- const box=$('donorRequests');
- if(me.status!=='approved'){box.innerHTML=`<div class="card"><p>${L('আপনার অ্যাকাউন্ট অনুমোদিত হলে রক্তের আবেদনগুলো এখানে দেখতে পারবেন।','Blood requests will appear here once your account is approved.')}</p>${noteHtml(me.note)}</div>`;return}
- const list=[...open].sort((a,b)=>(b.blood===me.blood)-(a.blood===me.blood)||b.createdAt-a.createdAt);
- box.innerHTML=list.length?list.map(r=>
-  `<div class="card"><div class="request"><div class="blood">${esc(r.blood)}</div><div>${r.blood===me.blood?`<span class="pill green">${L('আপনার গ্রুপ','Your group')}</span>`:''}<span class="pill blue">${L('সক্রিয়','Active')}</span><h3>${esc(r.hospital)}</h3><p>${num(r.bags)} ${L('ব্যাগ','bags')} · ${fmt(r.when)}</p>${r.ownerMobile&&me.available!==false?`<p><a href="tel:${esc(r.ownerMobile)}">📞 ${esc(r.ownerMobile)}</a> · ${esc(r.ownerName||'')}</p>`:''}</div></div></div>`).join('')
- :`<div class="card"><p>${T('এখানে অনুমোদিত ও সক্রিয় রক্তের আবেদনগুলো দেখানো হবে।')}</p></div>`;
-}
-function renderRequests(){
- const box=$('myRequests');
- if(me.status!=='approved'){box.innerHTML=`<div class="card"><p>${L('আপনার অ্যাকাউন্ট অনুমোদনের পর রক্তের আবেদন করতে পারবেন।','You can request blood once your account is approved.')}</p>${noteHtml(me.note)}</div>`;return}
- const list=[...mine].sort((a,b)=>b.createdAt-a.createdAt);
- box.innerHTML=list.length?list.map(r=>{const s=stReq[r.status]||stReq.pending;
-  return `<div class="card"><div class="request"><div class="blood">${esc(r.blood)}</div><div><span class="pill ${s[2]}">${L(s[0],s[1])}</span><h3>${esc(r.hospital)}</h3><p>${num(r.bags)} ${L('ব্যাগ','bags')} · ${fmt(r.when)}</p>${noteHtml(r.note)}</div></div></div>`}).join('')
- :`<div class="card"><p>${L('আপনি এখনো কোনো রক্তের আবেদন করেননি।','You have not made any blood requests yet.')}</p></div>`;
-}
-function renderNotifs(){
- const acc={pending:L('আপনার অ্যাকাউন্টের আবেদন যাচাই করা হচ্ছে।','Your account application is under review.'),approved:L('আপনার অ্যাকাউন্ট অনুমোদিত হয়েছে।','Your account has been approved.'),rejected:L('আপনার অ্যাকাউন্টের আবেদন বাতিল হয়েছে।','Your account application was rejected.'),info:L('অ্যাডমিন আরও তথ্য চেয়েছেন।','The admin has asked for more information.')};
- const items=[{ts:me.updatedAt||me.createdAt,text:acc[me.status]||acc.pending,note:me.note}];
- mine.forEach(r=>{const s=stReq[r.status]||stReq.pending;items.push({ts:r.updatedAt||r.createdAt,text:L(`আপনার ${r.blood} রক্তের আবেদন (${r.hospital}): ${s[0]}`,`Your ${r.blood} blood request (${r.hospital}): ${s[1]}`),note:r.note})});
- if(me.type==='donor'&&me.status==='approved')open.filter(r=>r.blood===me.blood&&r.ownerId!==me.id).forEach(r=>items.push({ts:r.updatedAt||r.createdAt,text:L(`আপনার গ্রুপের (${r.blood}) রক্তের প্রয়োজন: ${r.hospital}`,`Your blood group (${r.blood}) is needed: ${r.hospital}`)}));
- items.sort((a,b)=>b.ts-a.ts);
- $('notifList').innerHTML=items.map(i=>`<div class="card"><p style="color:var(--ink);font-size:13px;margin:0">${esc(i.text)}</p>${noteHtml(i.note)}<p style="font-size:11px;margin-top:6px">${fmt(i.ts)}</p></div>`).join('');
-}
-function renderProfile(){
- const st=stAcc[me.status]||stAcc.pending;
- const kv=(l,v)=>v?`<div class="kv"><span>${l}</span><b>${esc(v)}</b></div>`:'';
- $('profileBox').innerHTML=`<div class="card profile"><div class="blood">${esc(me.blood||'♥')}</div><div><h3>${esc(me.name)}</h3><p>${esc(me.mobile)}</p><span class="tag${st[2]?' '+st[2]:''}">${L(st[0],st[1])}</span></div></div>
- <div class="card">${kv(L('অ্যাকাউন্টের ধরন','Account type'),me.type==='donor'?L('রক্তদাতা','Blood donor'):L('রক্তগ্রহীতা','Blood requester'))}${kv(L('জন্মতারিখ','Date of birth'),me.dob?fmt(me.dob,true):'')}${kv(L('পেশা','Profession'),me.profession)}${kv(L('জেলা','District'),me.district)}${kv(L('উপজেলা / থানা','Upazila / Thana'),me.upazila)}${kv(L('ঠিকানা','Address'),me.address)}${kv(L('আবেদনের তারিখ','Applied on'),fmt(me.createdAt,true))}${noteHtml(me.note)}</div>`;
+ if(!me){
+  const cur=document.querySelector('.screen.active');
+  if(cur&&AUTHED.includes(cur.id))_show('home');
+  document.getElementById('bottomnav').classList.remove('show');
+  return;
+ }
+ renderHeaderAndWilling();
+ renderPosts();
+ renderDonors();
+ renderNotifs();
+ renderProfile();
 }
 
-/* ---------- registration ---------- */
+function renderHeaderAndWilling(){
+ $('meBlood').textContent=me.blood||'♥';
+ $('meName').textContent=me.name;
+ $('meArea').textContent=[me.upazila,me.district].filter(Boolean).join(', ');
+
+ const el=checkEligibility(me);
+ const isWilling=me.willingToDonate===true;
+ const badge=$('meDonorBadge');
+ const chk=$('willingCheck');
+ const statusBox=$('eligibilityStatus');
+
+ if(isWilling&&el.eligible){
+  badge.className='tag';
+  badge.textContent=L('সক্রিয় ও যোগ্য রক্তদাতা','Active & Eligible Donor');
+  chk.checked=true;
+  chk.disabled=false;
+  statusBox.innerHTML=`<div class="note ok">${L('আপনি এখন যোগ্য রক্তদাতা হিসেবে তালিকায় আছেন।','You are listed as an eligible blood donor.')}${me.everDonated==='yes'?` (${L('মোট রক্তদান','Total donations')}: ${num(me.donateCount||1)} ${L('বার','times')})`:''}</div>`;
+ }else if(!el.eligible&&el.nextDate){
+  badge.className='tag pending';
+  badge.textContent=L('৩ মাস পূর্ণ হয়নি','3-month wait active');
+  chk.checked=false;
+  chk.disabled=true;
+  statusBox.innerHTML=`<div class="note warn">${L(`শেষ রক্তদানের পর ৩ মাস পূর্ণ হয়নি। আপনি আগামী <b>${fmt(el.nextDate,true)}</b> তারিখ থেকে আবার রক্ত দিতে পারবেন (আর ${num(el.daysLeft)} দিন বাকি)।`,`3 months have not passed since your last donation. You will be eligible again from <b>${fmt(el.nextDate,true)}</b> (${num(el.daysLeft)} days left).`)}</div>`;
+ }else{
+  badge.className='tag gray';
+  badge.textContent=L('দাতা হিসেবে নিষ্ক্রিয়','Not listed as donor');
+  chk.checked=false;
+  chk.disabled=false;
+  statusBox.innerHTML='';
+ }
+}
+
+function renderPosts(){
+ if(!me)return;
+ let list=[...allPosts].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+ if(feedTab==='need')list=list.filter(p=>(p.postType||'need')==='need');
+ else if(feedTab==='give')list=list.filter(p=>p.postType==='give');
+ else if(feedTab==='mine')list=list.filter(p=>p.ownerId===me.id);
+
+ const box=$('postsList');
+ if(!list.length){
+  box.innerHTML=`<div class="card"><p>${L('এই বিভাগে এখনো কোনো পোস্ট নেই।','No posts found in this tab yet.')}</p></div>`;
+  return;
+ }
+ box.innerHTML=list.map(p=>{
+  const isGive=p.postType==='give';
+  const myGroup=p.blood===me.blood;
+  const isMine=p.ownerId===me.id;
+  return `<div class="card">
+   <div class="request ${isGive?'offer-post':''}">
+    <div class="blood">${esc(p.blood)}</div>
+    <div style="flex:1;min-width:0">
+     <span class="pill ${isGive?'green':''}">${isGive?L('রক্ত দিতে চান','Wants to Donate'):L('রক্ত প্রয়োজন','Need Blood')}</span>
+     ${myGroup?`<span class="pill blue">${L('আপনার গ্রুপ','Your Group')}</span>`:''}
+     ${!isGive&&p.bags?`<span class="pill gold">${num(p.bags)} ${L('ব্যাগ','Bags')}</span>`:''}
+     <h3>${esc(p.hospital)}</h3>
+     ${!isGive&&p.patientFor?`<p><b>${L('কার জন্য','Patient')}:</b> ${esc(p.patientFor)}</p>`:''}
+     ${p.reason?`<p><b>${isGive?L('তথ্য','Details'):L('কেন লাগবে','Reason')}:</b> ${esc(p.reason)}</p>`:''}
+     <p><b>${isGive?L('সম্ভাব্য সময়','Available time'):L('যে সময়ের মধ্যে লাগবে','Needed by')}:</b> ${fmt(p.when)}</p>
+     <p style="font-size:11.5px;color:var(--muted)">${L('পোস্ট করেছেন','Posted by')}: ${esc(p.ownerName||'')} · ${fmt(p.createdAt)}</p>
+     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+      ${p.ownerMobile?`<a class="callbtn" href="tel:${esc(p.ownerMobile)}">📞 ${esc(p.ownerMobile)}</a>`:''}
+      ${isMine?`<button type="button" class="btn btn-outline btn-sm" style="margin-top:8px" onclick="deleteMyPost('${esc(p.id)}')">${L('পোস্ট মুছুন','Delete')}</button>`:''}
+     </div>
+    </div>
+   </div>
+  </div>`;
+ }).join('');
+}
+
+window.renderDonors=function(){
+ if(!me)return;
+ const bg=$('searchBlood').value;
+ const dist=$('searchDistrict').value.trim().toLowerCase();
+
+ const eligibleList=allDonors.filter(d=>{
+  if(d.willingToDonate!==true)return false;
+  if(!checkEligibility(d).eligible)return false;
+  if(bg&&d.blood!==bg)return false;
+  if(dist&&!String(d.district||'').toLowerCase().includes(dist)&&!String(d.upazila||'').toLowerCase().includes(dist))return false;
+  return true;
+ });
+
+ const box=$('donorsList');
+ if(!eligibleList.length){
+  box.innerHTML=`<div class="card"><p>${L('এই ফিল্টারে কোনো যোগ্য রক্তদাতা পাওয়া যায়নি।','No eligible donors found for this filter.')}</p></div>`;
+  return;
+ }
+ box.innerHTML=eligibleList.map(d=>{
+  const countTxt=d.everDonated==='yes'?L(`আগে ${num(d.donateCount||1)} বার রক্ত দিয়েছেন`,`Donated ${num(d.donateCount||1)} time(s) before`):L('নতুন আগ্রহী দাতা','First-time willing donor');
+  return `<div class="card">
+   <div class="request offer-post">
+    <div class="blood">${esc(d.blood||'♥')}</div>
+    <div style="flex:1;min-width:0">
+     <span class="pill green">${L('রক্তদানে প্রস্তুত','Ready to Donate')}</span>
+     <span class="pill blue">${esc(d.district||'')}</span>
+     <h3>${esc(d.name)}</h3>
+     <p>${esc([d.upazila,d.district].filter(Boolean).join(', '))}</p>
+     <p style="font-size:11.5px">${countTxt}</p>
+     ${d.mobile?`<a class="callbtn" href="tel:${esc(d.mobile)}">📞 ${esc(d.mobile)}</a>`:''}
+    </div>
+   </div>
+  </div>`;
+ }).join('');
+};
+
+function renderNotifs(){
+ if(!me)return;
+ const el=checkEligibility(me);
+ const items=[];
+ if(me.willingToDonate===true&&el.eligible){
+  allPosts
+   .filter(p=>(p.postType||'need')==='need'&&p.blood===me.blood&&p.ownerId!==me.id)
+   .forEach(p=>{
+    items.push({
+     ts:p.createdAt||0,
+     text:L(`জরুরি! আপনার গ্রুপের (${p.blood}) রক্ত প্রয়োজন: ${p.hospital} (${num(p.bags||1)} ব্যাগ)`,
+            `Urgent! Your blood group (${p.blood}) is needed at ${p.hospital} (${num(p.bags||1)} bag(s))`),
+     sub:p.patientFor?`${L('কার জন্য','For')}: ${p.patientFor}`:''
+    });
+   });
+ }
+ if(!el.eligible&&el.nextDate){
+  items.push({
+   ts:Date.now(),
+   text:L(`শেষ রক্তদানের পর ৩ মাস পূর্ণ হতে আর ${num(el.daysLeft)} দিন বাকি। আগামী ${fmt(el.nextDate,true)} তারিখ থেকে আপনি আবার যোগ্য দাতা হবেন।`,
+          `${num(el.daysLeft)} days left to complete 3 months since your last donation. You will be eligible again from ${fmt(el.nextDate,true)}.`)
+  });
+ }
+ items.sort((a,b)=>b.ts-a.ts);
+ const box=$('notifList');
+ box.innerHTML=items.length?items.map(i=>`<div class="card"><p style="color:var(--ink);font-size:13px;margin:0">${esc(i.text)}</p>${i.sub?`<p style="font-size:12px;margin:4px 0 0">${esc(i.sub)}</p>`:''}<p style="font-size:11px;margin-top:6px">${fmt(i.ts)}</p></div>`).join('')
+ :`<div class="card"><p>${L('কোনো নতুন নোটিফিকেশন নেই। রক্ত দিতে আগ্রহী টিকমার্ক চালু থাকলে আপনার গ্রুপের রক্তের পোস্ট এলে এখানে নোটিফিকেশন পাবেন।','No new notifications. When you are an active eligible donor, matching blood requests will appear here.')}</p></div>`;
+}
+
+function renderProfile(){
+ if(!me)return;
+ const el=checkEligibility(me);
+ const kv=(l,v)=>v?`<div class="kv"><span>${l}</span><b>${esc(v)}</b></div>`:'';
+ let donorSummary=L('নিষ্ক্রিয়','Inactive');
+ if(me.willingToDonate&&el.eligible)donorSummary=L('সক্রিয় ও যোগ্য','Active & Eligible');
+ else if(!el.eligible&&el.nextDate)donorSummary=L(`অপেক্ষমাণ (${fmt(el.nextDate,true)} থেকে যোগ্য)`,`Waiting (Eligible from ${fmt(el.nextDate,true)})`);
+
+ $('profileBox').innerHTML=`
+ <div class="card profile"><div class="blood">${esc(me.blood||'♥')}</div><div><h3>${esc(me.name)}</h3><p>${esc(me.mobile)}</p><span class="tag ${me.willingToDonate&&el.eligible?'':'gray'}">${donorSummary}</span></div></div>
+ <div class="card">
+  ${kv(L('রক্তের গ্রুপ','Blood group'),me.blood)}
+  ${kv(L('জন্মতারিখ','Date of birth'),me.dob?fmt(me.dob,true):'')}
+  ${kv(L('পেশা','Profession'),me.profession)}
+  ${kv(L('জেলা','District'),me.district)}
+  ${kv(L('উপজেলা / থানা','Upazila / Thana'),me.upazila)}
+  ${kv(L('ঠিকানা','Address'),me.address)}
+  ${me.everDonated==='yes'?kv(L('মোট রক্তদান','Total donations'),num(me.donateCount||1)+L(' বার',' times')):''}
+  ${me.everDonated==='yes'&&me.lastDonateDate?kv(L('শেষ রক্তদানের তারিখ','Last donation date'),fmt(me.lastDonateDate,true)):''}
+  ${kv(L('অ্যাকাউন্ট খোলার তারিখ','Joined on'),fmt(me.createdAt,true))}
+ </div>`;
+}
+
+/* ---------- "আমি রক্ত দিতে আগ্রহী" টিকমার্ক ও ৩ প্রশ্ন ---------- */
+$('willingCheck').addEventListener('change',async e=>{
+ if(!me)return;
+ const checked=e.target.checked;
+ const qBox=$('donorQuestions');
+ if(checked){
+  const el=checkEligibility(me);
+  if(!el.eligible&&el.nextDate){
+   e.target.checked=false;
+   toast(L(`৩ মাস পূর্ণ না হওয়ায় এখন টিক দেওয়া যাবে না। আগামী ${fmt(el.nextDate,true)} থেকে দিতে পারবেন।`,`Cannot enable yet; 3 months not completed. Eligible from ${fmt(el.nextDate,true)}.`));
+   return;
+  }
+  // প্রশ্ন ফর্ম খুলবে
+  $('qEverDonated').value=me.everDonated||'';
+  $('qDonateCount').value=me.donateCount||'';
+  $('qLastDate').value=me.lastDonateDate||'';
+  toggleDonateFields();
+  qBox.classList.add('open');
+ }else{
+  qBox.classList.remove('open');
+  try{
+   await S.updateWilling(me.id,{willingToDonate:false});
+   toast(L('রক্তদানের আগ্রহ বন্ধ করা হয়েছে।','Donor availability turned off.'));
+  }catch(err){e.target.checked=true;toast(S.errMsg(err,lang==='en'))}
+ }
+});
+
+function toggleDonateFields(){
+ const isYes=$('qEverDonated').value==='yes';
+ $('qCountWrap').style.display=isYes?'flex':'none';
+ $('qDateWrap').style.display=isYes?'flex':'none';
+ $('qDonateCount').required=isYes;
+ $('qLastDate').required=isYes;
+}
+$('qEverDonated').addEventListener('change',toggleDonateFields);
+$('cancelDonorQ').addEventListener('click',()=>{
+ $('donorQuestions').classList.remove('open');
+ if(!me.willingToDonate)$('willingCheck').checked=false;
+});
+
+$('donorQForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ if(!me)return;
+ const ever=$('qEverDonated').value;
+ if(!ever)return;
+ const btn=e.target.querySelector('[type=submit]');
+ let patch={everDonated:ever,willingToDonate:true};
+
+ if(ever==='yes'){
+  const cnt=parseInt($('qDonateCount').value,10);
+  const dt=$('qLastDate').value;
+  if(!(cnt>=1&&cnt<=200))return toast(L('সঠিক রক্তদানের সংখ্যা দিন।','Enter a valid donation count.'));
+  if(!dt)return toast(L('শেষ রক্তদানের তারিখ দিন।','Enter your last donation date.'));
+  const last=new Date(dt+'T00:00:00');
+  if(isNaN(last)||last.getTime()>Date.now())return toast(L('ভবিষ্যতের তারিখ দেওয়া যাবে না।','Future date is not allowed.'));
+
+  patch.donateCount=cnt;
+  patch.lastDonateDate=dt;
+
+  const nextMs=last.getTime()+ELIGIBILITY_DAYS*DAY_MS;
+  if(Date.now()<nextMs){
+   patch.willingToDonate=false;
+   btn.disabled=true;
+   try{
+    await S.updateWilling(me.id,patch);
+    $('donorQuestions').classList.remove('open');
+    $('willingCheck').checked=false;
+    toast(L(`শেষ রক্তদানের পর ৩ মাস পূর্ণ হয়নি। আগামী ${fmt(new Date(nextMs),true)} তারিখ থেকে টিক দিতে পারবেন।`,`3 months have not passed since your last donation. You can enable from ${fmt(new Date(nextMs),true)}.`));
+   }catch(err){toast(S.errMsg(err,lang==='en'))}
+   btn.disabled=false;
+   return;
+  }
+ }else{
+  patch.donateCount=0;
+  patch.lastDonateDate='';
+ }
+
+ btn.disabled=true;
+ try{
+  await S.updateWilling(me.id,patch);
+  $('donorQuestions').classList.remove('open');
+  toast(L('আপনি এখন যোগ্য রক্তদাতা হিসেবে যুক্ত হয়েছেন!','You are now listed as an eligible blood donor!'));
+ }catch(err){toast(S.errMsg(err,lang==='en'))}
+ btn.disabled=false;
+});
+
+/* ---------- Registration (Single Account) ---------- */
 $('regForm').addEventListener('submit',async e=>{
  e.preventDefault();
- const f=e.target,fd=new FormData(f),type=$('regType').value||'donor',btn=f.querySelector('[type=submit]');
+ const f=e.target,fd=new FormData(f),btn=f.querySelector('[type=submit]');
  const mobile=normMobile(fd.get('mobile'));
  if(!validMobile(mobile))return toast(L('সঠিক মোবাইল নম্বর দিন (যেমন 01XXXXXXXXX)।','Enter a valid mobile number (e.g. 01XXXXXXXXX).'));
  const age=(Date.now()-new Date(fd.get('dob')))/31557600000;
- if(isNaN(age)||age<18||(type==='donor'&&age>65))return toast(L('রক্তদাতার বয়স ১৮–৬৫ এবং আবেদনকারীর বয়স কমপক্ষে ১৮ হতে হবে।','Donors must be 18–65 and applicants at least 18.'));
+ if(isNaN(age)||age<18||age>65)return toast(L('বয়স ১৮ থেকে ৬৫ বছরের মধ্যে হতে হবে।','Age must be between 18 and 65 years.'));
+ if(!fd.get('blood'))return toast(L('রক্তের গ্রুপ নির্বাচন করুন।','Please select your blood group.'));
  if(String(fd.get('password')).length<6)return toast(L('পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।','Password must be at least 6 characters.'));
  if(fd.get('password')!==fd.get('password2'))return toast(L('দুইটি পাসওয়ার্ড মিলছে না।','The two passwords do not match.'));
+
  btn.disabled=true;registering=true;
  try{
-  const d=type==='donor';
   goAfter=true;
-  await S.register({type,name:String(fd.get('name')).trim(),mobile,dob:String(fd.get('dob')),district:String(fd.get('district')).trim(),upazila:String(fd.get('upazila')).trim(),address:String(fd.get('address')).trim(),
-   blood:d?fd.get('blood'):'',profession:d?fd.get('profession'):'',reason:d?String(fd.get('reason')||'').trim():''},String(fd.get('password')));
+  await S.register({
+   name:String(fd.get('name')).trim(),
+   mobile,
+   dob:String(fd.get('dob')),
+   blood:String(fd.get('blood')),
+   profession:String(fd.get('profession')||''),
+   district:String(fd.get('district')).trim(),
+   upazila:String(fd.get('upazila')).trim(),
+   address:String(fd.get('address')).trim()
+  },String(fd.get('password')));
   f.reset();
-  toast(L('অ্যাকাউন্ট খোলা হয়েছে।','Your account has been created.'));
- }catch(err){goAfter=false;toast(err&&err.code?S.errMsg(err,lang==='en'):L('আবেদন সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।','Could not save the application. Please try again.'))}
+  toast(L('অ্যাকাউন্ট সফলভাবে খোলা হয়েছে!','Account created successfully!'));
+ }catch(err){
+  goAfter=false;
+  toast(err&&err.code?S.errMsg(err,lang==='en'):L('অ্যাকাউন্ট খোলা যায়নি। আবার চেষ্টা করুন।','Could not create account. Please try again.'));
+ }
  registering=false;btn.disabled=false;
 });
 
-/* ---------- login ---------- */
+/* ---------- Login (Single Account) ---------- */
 $('loginForm').addEventListener('submit',async e=>{
  e.preventDefault();
  const ins=e.target.querySelectorAll('input'),mobile=normMobile(ins[0].value),pw=ins[1].value,btn=e.target.querySelector('button');
- if(!validMobile(mobile))return toast(L('Login ID বা পাসওয়ার্ড সঠিক নয়।','Incorrect Login ID or password.'));
+ if(!validMobile(mobile))return toast(L('সঠিক মোবাইল নম্বর দিন।','Enter a valid mobile number.'));
  btn.disabled=true;goAfter=true;
- const type=$('loginType').value;
- wantType=type==='requester'?'requester':'donor';
- /* বাছা ধরনের আইডি আগে চেষ্টা হবে; পুরোনো অ্যাকাউন্টের জন্য অন্যটিও দেখা হবে। লগইনের পর প্রোফাইলের ধরন মিলিয়ে দেখা হয় */
- const ids=type==='requester'?[mobile+'-r',mobile]:[mobile,mobile+'-r'];
  try{
-  let ok=false,last=null;
-  for(const id of ids){
-   try{await S.login('user',id,pw);ok=true;break}
-   catch(er){last=er;if(!/invalid-credential|user-not-found|wrong-password/.test(er.code||''))throw er}
-  }
-  if(!ok)throw last;
+  await S.login('user',mobile,pw);
   closeLogin();e.target.reset();
+ }catch(err){
+  goAfter=false;
+  toast(err&&/invalid-credential|user-not-found|wrong-password/.test(err.code||'')?L('মোবাইল নম্বর বা পাসওয়ার্ড সঠিক নয়।','Incorrect mobile number or password.'):S.errMsg(err,lang==='en'));
  }
- catch(err){goAfter=false;wantType=null;toast(err&&/invalid-credential|user-not-found|wrong-password/.test(err.code||'')?L('Login ID, পাসওয়ার্ড বা অ্যাকাউন্টের ধরন সঠিক নয়।','Incorrect Login ID, password or account type.'):S.errMsg(err,lang==='en'))}
  btn.disabled=false;
 });
 
-/* ---------- new blood request ---------- */
-$('requestForm').addEventListener('submit',async e=>{
+/* ---------- Create Post: Need Blood ---------- */
+$('needBloodForm').addEventListener('submit',async e=>{
  e.preventDefault();
- if(!me||me.status!=='approved'){closeRequest();return}
- const v=[...e.target.querySelectorAll('select,input')].map(x=>x.value);
- const bags=parseInt(v[1],10);
+ if(!me)return;
+ const fd=new FormData(e.target),btn=e.target.querySelector('button');
+ const bags=parseInt(fd.get('bags'),10);
  if(!(bags>=1&&bags<=50))return toast(L('ব্যাগের সংখ্যা ১ থেকে ৫০-এর মধ্যে দিন।','Bags must be between 1 and 50.'));
- const btn=e.target.querySelector('button');btn.disabled=true;
+ btn.disabled=true;
  try{
-  await S.createRequest({ownerId:me.id,ownerName:me.name,ownerMobile:me.mobile,blood:v[0],bags,hospital:v[2].trim().slice(0,300),when:v[3]});
-  e.target.reset();closeRequest();
-  toast(L('আবেদন জমা হয়েছে। ডোনাররা এখন দেখতে পাবেন।','Request submitted. Donors can see it now.'));
- }catch(err){toast(err&&err.code?S.errMsg(err,lang==='en'):L('আবেদন সংরক্ষণ করা যায়নি।','Could not save the request.'))}
+  await S.createPost({
+   postType:'need',
+   ownerId:me.id,
+   ownerName:me.name,
+   ownerMobile:me.mobile,
+   blood:String(fd.get('blood')),
+   bags,
+   patientFor:String(fd.get('patientFor')).trim().slice(0,150),
+   reason:String(fd.get('reason')).trim().slice(0,300),
+   hospital:String(fd.get('hospital')).trim().slice(0,300),
+   when:String(fd.get('when'))
+  });
+  e.target.reset();closePostModal();
+  toast(L('রক্ত নেওয়ার পোস্ট প্রকাশিত হয়েছে।','Blood request post published.'));
+ }catch(err){toast(err&&err.code?S.errMsg(err,lang==='en'):L('পোস্ট সংরক্ষণ করা যায়নি।','Could not save post.'))}
  btn.disabled=false;
 });
 
-/* ---------- availability switch ---------- */
-$('availability').addEventListener('click',async()=>{
- if(!me)return;const sw=$('availability'),on=sw.classList.contains('on');
- try{await S.setAvailable(me.id,on)}catch(err){sw.classList.toggle('on',!on);toast(S.errMsg(err,lang==='en'))}
+/* ---------- Create Post: Give Blood ---------- */
+$('giveBloodForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ if(!me)return;
+ const fd=new FormData(e.target),btn=e.target.querySelector('button');
+ btn.disabled=true;
+ try{
+  await S.createPost({
+   postType:'give',
+   ownerId:me.id,
+   ownerName:me.name,
+   ownerMobile:me.mobile,
+   blood:String(fd.get('blood')),
+   hospital:String(fd.get('hospital')).trim().slice(0,250),
+   when:String(fd.get('when')),
+   reason:String(fd.get('reason')||'').trim().slice(0,300)
+  });
+  e.target.reset();closePostModal();
+  toast(L('রক্ত দেওয়ার পোস্ট প্রকাশিত হয়েছে।','Donor availability post published.'));
+ }catch(err){toast(err&&err.code?S.errMsg(err,lang==='en'):L('পোস্ট সংরক্ষণ করা যায়নি।','Could not save post.'))}
+ btn.disabled=false;
 });
+
+window.deleteMyPost=async function(id){
+ if(!me)return;
+ try{
+  await S.deletePost(id);
+  toast(L('পোস্ট মুছে ফেলা হয়েছে।','Post deleted.'));
+ }catch(err){toast(S.errMsg(err,lang==='en'))}
+};
 
 /* ---------- ইনস্টল ---------- */
 const APK_URL='https://github.com/muminalmujahid1/raktiva-android/releases/latest/download/RAKTIVA.apk';
@@ -202,16 +473,15 @@ let dip=null;const ib=$('installBtn');
 const ua=navigator.userAgent;
 const isAndroid=/Android/i.test(ua);
 const isIOS=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-/* অ্যাপের ভেতরে বা ইনস্টল করা অবস্থায় বোতাম লুকানো থাকবে */
 if(window.Capacitor||window.matchMedia('(display-mode: standalone)').matches||navigator.standalone)ib.hidden=true;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e});
 window.addEventListener('appinstalled',()=>{ib.hidden=true;dip=null});
 ib.addEventListener('click',async()=>{
- if(isAndroid){ /* Android: সরাসরি APK ডাউনলোড */
+ if(isAndroid){
   toast(L('ডাউনলোড শুরু হচ্ছে। শেষ হলে ফাইলটি খুলে ইনস্টল করুন।','Download is starting. Open the file when it finishes to install.'));
   window.location.href=APK_URL;return;
  }
- if(dip){dip.prompt();try{await dip.userChoice}catch(_){}dip=null;return} /* কম্পিউটার */
+ if(dip){dip.prompt();try{await dip.userChoice}catch(_){}dip=null;return}
  if(isIOS)return toast(L('Safari-তে Share বোতাম চেপে "Add to Home Screen" বাছুন।','In Safari, tap Share and choose "Add to Home Screen".'));
  toast(L('ব্রাউজারের মেনু থেকে "Install app" বাছুন।','Choose "Install app" from the browser menu.'));
 });
@@ -222,8 +492,8 @@ if(nativeApp)nativeApp.addListener('backButton',()=>{
  const popups=document.querySelectorAll('.modalback.open');
  if(popups.length){popups.forEach(m=>m.classList.remove('open'));return}
  const active=document.querySelector('.screen.active'),id=active?active.id:'home';
- if(id==='home'){nativeApp.exitApp();return}
- if((id==='notifications'||id==='profile')&&me){showScreen(me.type==='donor'?'donor':'requests');return}
+ if(id==='home'||id==='feed'){nativeApp.exitApp();return}
+ if(me){showScreen('feed');return}
  showScreen('home');
 });
 
