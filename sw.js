@@ -1,5 +1,5 @@
 /* RAKTIVA service worker — নতুন আপডেট দিলে VERSION বদলান */
-const VERSION = 'raktiva-v4';
+const VERSION = 'raktiva-v5';
 const ASSETS = ['./', 'index.html', 'index-app.js', 'raktiva-store.js', 'firebase-config.js', 'manifest.json', 'icon-192.png', 'icon-512.png', 'icon.svg'];
 
 self.addEventListener('install', e => {
