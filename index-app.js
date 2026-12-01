@@ -7,14 +7,18 @@ Object.assign(EN,{
 'আমার প্যানেলে যান':'Go to my panel','অ্যাকাউন্টের ধরন':'Account type','রক্তদাতা (রক্ত দিন)':'Blood donor (Give blood)','রক্তগ্রহীতা (রক্ত নিন)':'Blood requester (Need blood)',
 'আমার আবেদন':'My Requests','কীভাবে কাজ করে':'How it works','অ্যাকাউন্ট খুলুন':'Create an account','NID দিয়ে পরিচয় জমা দিন':'Submit your identity with NID','যাচাই ও অনুমোদন':'Verification & approval','অ্যাডমিন তথ্য যাচাই করে অনুমোদন দেন':'The admin verifies and approves','রক্ত দিন বা নিন':'Give or get blood','অনুমোদিত অনুরোধে সরাসরি যোগাযোগ করুন':'Contact directly on approved requests','সব রক্তের গ্রুপের রক্তদাতা ও রক্তগ্রহীতা এক জায়গায়। আপনার তথ্য নিরাপদ।':'Donors and requesters of every blood group in one place. Your data is safe.',
 'আপনার তথ্য নিরাপদ সার্ভারে সংরক্ষিত থাকে। মোবাইল নম্বরই আপনার Login ID।':'Your data is stored on a secure server. Your mobile number is your Login ID.',
-'আপনার NID ও ব্যক্তিগত তথ্য প্রকাশ্যে দেখানো হবে না; শুধু অ্যাডমিন যাচাইয়ের জন্য দেখতে পারবেন।':'Your NID and personal information are never shown publicly; only the admin can view them for verification.'
+'আপনার ব্যক্তিগত তথ্য প্রকাশ্যে দেখানো হবে না।':'Your personal information is never shown publicly.',
+'সঠিক তথ্য দিন। আবেদন জমা দিলেই অ্যাকাউন্ট সক্রিয় হবে।':'Please provide correct information. Your account will be active as soon as you submit.',
+'কিছু সাধারণ তথ্য দিন':'Provide some basic information','সাথে সাথে চালু':'Active instantly','আবেদন জমা দিলেই অ্যাকাউন্ট চালু হয়':'Your account is active as soon as you submit',
+'রক্তের আবেদনে সরাসরি যোগাযোগ করুন':'Contact directly on blood requests',
+'রক্তদানের চিকিৎসাগত যোগ্যতা হাসপাতাল বা ব্লাড ব্যাংকে নিশ্চিত করুন।':'Confirm medical eligibility to donate at a hospital or blood bank.'
 });
 /* ডিফল্ট ভাষা বাংলা */
 let saved=null;try{saved=localStorage.getItem('raktiva_lang')}catch(e){}
 if(!saved){lang='bn'}
 /* ডেমো-মোডের নোট বদলে দিন */
 const ln=document.querySelector('#loginModal .note');if(ln)ln.textContent='আপনার তথ্য নিরাপদ সার্ভারে সংরক্ষিত থাকে। মোবাইল নম্বরই আপনার Login ID।';
-const rn=document.querySelector('#register .note');if(rn)rn.textContent='আপনার NID ও ব্যক্তিগত তথ্য প্রকাশ্যে দেখানো হবে না; শুধু অ্যাডমিন যাচাইয়ের জন্য দেখতে পারবেন।';
+const rn=document.querySelector('#register .note');if(rn)rn.textContent='আপনার ব্যক্তিগত তথ্য প্রকাশ্যে দেখানো হবে না।';
 
 let me=null,mine=[],open=[],offs=[],offOpen=null,registering=false,goAfter=false,wantType=null;
 const L=(bn,en)=>lang==='en'?en:bn;
@@ -23,7 +27,7 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const num=n=>lang==='bn'?String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]):String(n);
 const fmt=(v,withYear)=>{const d=new Date(v);if(isNaN(d))return esc(v);const o=withYear?{day:'numeric',month:'long',year:'numeric'}:{day:'numeric',month:'long',hour:'numeric',minute:'2-digit'};return d.toLocaleString(lang==='bn'?'bn-BD':'en-GB',o)};
 const AUTHED=['donor','requests','notifications','profile'];
-const stAcc={pending:['যাচাই অপেক্ষমাণ','Verification pending','pending'],approved:['যাচাইকৃত','Verified',''],rejected:['আবেদন বাতিল','Application rejected','pending'],info:['আরও তথ্য প্রয়োজন','More info needed','pending']};
+const stAcc={pending:['যাচাই অপেক্ষমাণ','Verification pending','pending'],approved:['সক্রিয়','Active',''],rejected:['আবেদন বাতিল','Application rejected','pending'],info:['আরও তথ্য প্রয়োজন','More info needed','pending']};
 const stReq={pending:['অনুমোদনের অপেক্ষায়','Awaiting approval','gold'],approved:['সক্রিয়','Active','blue'],rejected:['বাতিল','Rejected','gray'],fulfilled:['পূরণ হয়েছে','Fulfilled','green']};
 const digits=s=>String(s).replace(/[০-৯]/g,c=>'০১২৩৪৫৬৭৮৯'.indexOf(c)).replace(/\D/g,'');
 const normMobile=s=>{let d=digits(s);if(d.length===13&&d.startsWith('88'))d=d.slice(2);return d};
@@ -131,23 +135,19 @@ $('regForm').addEventListener('submit',async e=>{
  const f=e.target,fd=new FormData(f),type=$('regType').value||'donor',btn=f.querySelector('[type=submit]');
  const mobile=normMobile(fd.get('mobile'));
  if(!validMobile(mobile))return toast(L('সঠিক মোবাইল নম্বর দিন (যেমন 01XXXXXXXXX)।','Enter a valid mobile number (e.g. 01XXXXXXXXX).'));
- const nid=digits(fd.get('nid'));
- if(!/^(\d{10}|\d{13}|\d{17})$/.test(nid))return toast(L('সঠিক NID নম্বর দিন (১০, ১৩ বা ১৭ অঙ্ক)।','Enter a valid NID number (10, 13 or 17 digits).'));
  const age=(Date.now()-new Date(fd.get('dob')))/31557600000;
  if(isNaN(age)||age<18||(type==='donor'&&age>65))return toast(L('রক্তদাতার বয়স ১৮–৬৫ এবং আবেদনকারীর বয়স কমপক্ষে ১৮ হতে হবে।','Donors must be 18–65 and applicants at least 18.'));
  if(String(fd.get('password')).length<6)return toast(L('পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।','Password must be at least 6 characters.'));
  if(fd.get('password')!==fd.get('password2'))return toast(L('দুইটি পাসওয়ার্ড মিলছে না।','The two passwords do not match.'));
  btn.disabled=true;registering=true;
  try{
-  const front=await S.compressImage(f.elements['nidFront'].files[0]);
-  const back=await S.compressImage(f.elements['nidBack'].files[0]);
   const d=type==='donor';
   goAfter=true;
   await S.register({type,name:String(fd.get('name')).trim(),mobile,dob:String(fd.get('dob')),district:String(fd.get('district')).trim(),upazila:String(fd.get('upazila')).trim(),address:String(fd.get('address')).trim(),
-   blood:d?fd.get('blood'):'',profession:d?fd.get('profession'):'',reason:d?String(fd.get('reason')||'').trim():''},String(fd.get('password')),{number:nid,front,back});
+   blood:d?fd.get('blood'):'',profession:d?fd.get('profession'):'',reason:d?String(fd.get('reason')||'').trim():''},String(fd.get('password')));
   f.reset();
-  toast(L('আবেদন জমা হয়েছে। অ্যাডমিন অনুমোদনের অপেক্ষায়।','Application submitted. Waiting for admin approval.'));
- }catch(err){goAfter=false;toast(err&&err.code?S.errMsg(err,lang==='en'):L('আবেদন সংরক্ষণ করা যায়নি। ছবি ঠিক আছে কিনা দেখে আবার চেষ্টা করুন।','Could not save the application. Check the photos and try again.'))}
+  toast(L('অ্যাকাউন্ট খোলা হয়েছে।','Your account has been created.'));
+ }catch(err){goAfter=false;toast(err&&err.code?S.errMsg(err,lang==='en'):L('আবেদন সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।','Could not save the application. Please try again.'))}
  registering=false;btn.disabled=false;
 });
 
@@ -185,7 +185,7 @@ $('requestForm').addEventListener('submit',async e=>{
  try{
   await S.createRequest({ownerId:me.id,ownerName:me.name,ownerMobile:me.mobile,blood:v[0],bags,hospital:v[2].trim().slice(0,300),when:v[3]});
   e.target.reset();closeRequest();
-  toast(L('আবেদন জমা হয়েছে। অ্যাডমিন অনুমোদনের পর ডোনাররা দেখতে পাবেন।','Request submitted. Donors will see it once the admin approves.'));
+  toast(L('আবেদন জমা হয়েছে। ডোনাররা এখন দেখতে পাবেন।','Request submitted. Donors can see it now.'));
  }catch(err){toast(err&&err.code?S.errMsg(err,lang==='en'):L('আবেদন সংরক্ষণ করা যায়নি।','Could not save the request.'))}
  btn.disabled=false;
 });

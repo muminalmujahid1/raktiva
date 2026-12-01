@@ -99,7 +99,7 @@
     async logout(name) { const { auth, Au } = await boot(name); await Au.signOut(auth); },
 
     /* ---------- সাধারণ ব্যবহারকারী ---------- */
-    async register(p, pw, nid) {
+    async register(p, pw) {
       const { auth, db, Au, F } = await boot('user');
       const cred = await Au.createUserWithEmailAndPassword(auth, p.mobile + (p.type === 'requester' ? '-r' : '') + MAIL, pw);
       const uid = cred.user.uid;
@@ -107,9 +107,8 @@
         const now = Date.now(), prof = {};
         Object.keys(p).forEach(k => { if (p[k] !== '' && p[k] != null) prof[k] = p[k]; });
         const b = F.writeBatch(db);
-        b.set(F.doc(db, 'users', uid), Object.assign(prof, { status: 'pending', available: true, note: '', createdAt: now }));
-        b.set(F.doc(db, 'nid', uid), { nid: nid.number, front: nid.front, back: nid.back, createdAt: now });
-        await b.commit();
+        b.set(F.doc(db, 'users', uid), Object.assign(prof, { status: 'approved', available: true, note: '', createdAt: now }));
+                await b.commit();
       } catch (e) { try { await cred.user.delete(); } catch (_) {} throw e; }
       return uid;
     },
@@ -117,7 +116,7 @@
     watchMine: (uid, cb, err) => watch('user', (db, F) => F.query(F.collection(db, 'requests'), F.where('ownerId', '==', uid)), cb, err),
     watchOpen: (cb, err) => watch('user', (db, F) => F.query(F.collection(db, 'requests'), F.where('status', '==', 'approved')), cb, err),
     async setAvailable(uid, on) { const { db, F } = await boot('user'); await F.updateDoc(F.doc(db, 'users', uid), { available: !!on, updatedAt: Date.now() }); },
-    async createRequest(r) { const { db, F } = await boot('user'); await F.addDoc(F.collection(db, 'requests'), Object.assign({}, r, { status: 'pending', note: '', createdAt: Date.now() })); },
+    async createRequest(r) { const { db, F } = await boot('user'); await F.addDoc(F.collection(db, 'requests'), Object.assign({}, r, { status: 'approved', note: '', createdAt: Date.now() })); },
 
     /* ---------- অ্যাডমিন ---------- */
     async isAdmin() { const { auth } = await boot('admin'); return !!(auth.currentUser && auth.currentUser.email === 'admin@raktiva.local'); },
