@@ -4,7 +4,8 @@ const S=window.RStore;
 Object.assign(EN,{
 'পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)':'Password (at least 6 characters)','পাসওয়ার্ড আবার দিন':'Confirm password',
 'আবেদনে দেওয়া মোবাইল নম্বরই আপনার Login ID।':'The mobile number you applied with is your Login ID.',
-'আমার প্যানেলে যান':'Go to my panel',
+'আমার প্যানেলে যান':'Go to my panel','⬇ ইনস্টল':'⬇ Install','অ্যাকাউন্টের ধরন':'Account type','রক্তদাতা (রক্ত দিন)':'Blood donor (Give blood)','রক্তগ্রহীতা (রক্ত নিন)':'Blood requester (Need blood)',
+'আমার আবেদন':'My Requests','কীভাবে কাজ করে':'How it works','অ্যাকাউন্ট খুলুন':'Create an account','NID দিয়ে পরিচয় জমা দিন':'Submit your identity with NID','যাচাই ও অনুমোদন':'Verification & approval','অ্যাডমিন তথ্য যাচাই করে অনুমোদন দেন':'The admin verifies and approves','রক্ত দিন বা নিন':'Give or get blood','অনুমোদিত অনুরোধে সরাসরি যোগাযোগ করুন':'Contact directly on approved requests','সব রক্তের গ্রুপের রক্তদাতা ও রক্তগ্রহীতা এক জায়গায়। আপনার তথ্য নিরাপদ।':'Donors and requesters of every blood group in one place. Your data is safe.',
 'আপনার তথ্য নিরাপদ সার্ভারে সংরক্ষিত থাকে। মোবাইল নম্বরই আপনার Login ID।':'Your data is stored on a secure server. Your mobile number is your Login ID.',
 'আপনার NID ও ব্যক্তিগত তথ্য প্রকাশ্যে দেখানো হবে না; শুধু অ্যাডমিন যাচাইয়ের জন্য দেখতে পারবেন।':'Your NID and personal information are never shown publicly; only the admin can view them for verification.'
 });
@@ -36,6 +37,7 @@ const _show=showScreen;
 showScreen=function(id,el){
  if(AUTHED.includes(id)&&!me)id='home';
  if(id==='donor'&&me&&me.type==='requester')id='requests';
+ if(id==='requests'&&me&&me.type==='donor')id='donor';
  _show(id,el);
  if(AUTHED.includes(id))renderAll();
 };
@@ -43,6 +45,7 @@ openLogin=function(){if(me){showScreen(me.type==='donor'?'donor':'requests');ret
 const _openReq=openRequest;
 openRequest=function(){
  if(!me||me.status!=='approved'){toast(L('আপনার অ্যাকাউন্ট অনুমোদনের পর রক্তের আবেদন করতে পারবেন।','You can request blood once your account is approved.'));return}
+ if(me.type!=='requester'){toast(L('রক্তের আবেদন শুধু রক্তগ্রহীতা অ্যাকাউন্ট থেকে করা যায়।','Blood requests can only be made from a requester account.'));return}
  _openReq();
 };
 toggleLanguage=function(){lang=lang==='en'?'bn':'en';try{localStorage.setItem('raktiva_lang',lang)}catch(e){}applyLang();renderAll()};
@@ -73,6 +76,7 @@ S.onAuth('user',user=>{
 function renderAll(){
  $('loginWideBtn').textContent=me?T('আমার প্যানেলে যান'):T('লগইন');
  if(!me){const cur=document.querySelector('.screen.active');if(cur&&AUTHED.includes(cur.id))_show('home');document.getElementById('bottomnav').classList.remove('show');return}
+ document.querySelectorAll('.navitem[data-for]').forEach(n=>{n.style.display=n.dataset.for===me.type?'':'none'});
  renderDonor();renderRequests();renderNotifs();renderProfile();
 }
 function noteHtml(n){return n?`<div class="note"><b>${L('অ্যাডমিনের নোট','Admin note')}:</b> ${esc(n)}</div>`:''}
@@ -145,8 +149,9 @@ $('loginForm').addEventListener('submit',async e=>{
  const ins=e.target.querySelectorAll('input'),mobile=normMobile(ins[0].value),pw=ins[1].value,btn=e.target.querySelector('button');
  if(!validMobile(mobile))return toast(L('Login ID বা পাসওয়ার্ড সঠিক নয়।','Incorrect Login ID or password.'));
  btn.disabled=true;goAfter=true;
- try{await S.login('user',mobile,pw);closeLogin();e.target.reset()}
- catch(err){goAfter=false;toast(S.errMsg(err,lang==='en'))}
+ const type=$('loginType').value;
+ try{await S.login('user',mobile+(type==='requester'?'-r':''),pw);closeLogin();e.target.reset()}
+ catch(err){goAfter=false;toast(err&&/invalid-credential|user-not-found|wrong-password/.test(err.code||'')?L('Login ID, পাসওয়ার্ড বা অ্যাকাউন্টের ধরন সঠিক নয়।','Incorrect Login ID, password or account type.'):S.errMsg(err,lang==='en'))}
  btn.disabled=false;
 });
 
@@ -170,6 +175,16 @@ $('requestForm').addEventListener('submit',async e=>{
 $('availability').addEventListener('click',async()=>{
  if(!me)return;const sw=$('availability'),on=sw.classList.contains('on');
  try{await S.setAvailable(me.id,on)}catch(err){sw.classList.toggle('on',!on);toast(S.errMsg(err,lang==='en'))}
+});
+
+/* ---------- ফোনে ইনস্টল ---------- */
+let dip=null;const ib=$('installBtn');
+if(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone)ib.hidden=true;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e});
+window.addEventListener('appinstalled',()=>{ib.hidden=true;dip=null});
+ib.addEventListener('click',async()=>{
+ if(dip){dip.prompt();try{await dip.userChoice}catch(_){}dip=null;return}
+ toast(L('ব্রাউজারের মেনু (⋮) থেকে "Install app" বা "Add to Home screen" চাপুন।','Open the browser menu (⋮) and choose "Install app" or "Add to Home screen".'));
 });
 
 applyLang();renderAll();
