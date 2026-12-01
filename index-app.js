@@ -150,7 +150,17 @@ $('loginForm').addEventListener('submit',async e=>{
  if(!validMobile(mobile))return toast(L('Login ID বা পাসওয়ার্ড সঠিক নয়।','Incorrect Login ID or password.'));
  btn.disabled=true;goAfter=true;
  const type=$('loginType').value;
- try{await S.login('user',mobile+(type==='requester'?'-r':''),pw);closeLogin();e.target.reset()}
+ /* বাছা ধরনটি আগে চেষ্টা হবে; না মিললে অন্য ধরনের অ্যাকাউন্টে চেষ্টা হবে (পুরোনো অ্যাকাউন্টও কাজ করবে) */
+ const ids=type==='requester'?[mobile+'-r',mobile]:[mobile,mobile+'-r'];
+ try{
+  let ok=false,last=null;
+  for(const id of ids){
+   try{await S.login('user',id,pw);ok=true;break}
+   catch(er){last=er;if(!/invalid-credential|user-not-found|wrong-password/.test(er.code||''))throw er}
+  }
+  if(!ok)throw last;
+  closeLogin();e.target.reset();
+ }
  catch(err){goAfter=false;toast(err&&/invalid-credential|user-not-found|wrong-password/.test(err.code||'')?L('Login ID, পাসওয়ার্ড বা অ্যাকাউন্টের ধরন সঠিক নয়।','Incorrect Login ID, password or account type.'):S.errMsg(err,lang==='en'))}
  btn.disabled=false;
 });
