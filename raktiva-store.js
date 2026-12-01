@@ -120,7 +120,7 @@
     async createRequest(r) { const { db, F } = await boot('user'); await F.addDoc(F.collection(db, 'requests'), Object.assign({}, r, { status: 'pending', note: '', createdAt: Date.now() })); },
 
     /* ---------- অ্যাডমিন ---------- */
-    async isAdmin(uid) { const { db, F } = await boot('admin'); try { return (await F.getDoc(F.doc(db, 'admins', uid))).exists(); } catch (e) { return false; } },
+    async isAdmin() { const { auth } = await boot('admin'); return !!(auth.currentUser && auth.currentUser.email === 'admin@raktiva.local'); },
     watchUsers: (cb, err) => watch('admin', (db, F) => F.collection(db, 'users'), cb, err),
     watchRequests: (cb, err) => watch('admin', (db, F) => F.collection(db, 'requests'), cb, err),
     async getNid(uid) { const { db, F } = await boot('admin'); const s = await F.getDoc(F.doc(db, 'nid', uid)); return s.exists() ? s.data() : null; },
