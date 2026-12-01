@@ -16,7 +16,7 @@ if(!saved){lang='bn'}
 const ln=document.querySelector('#loginModal .note');if(ln)ln.textContent='আপনার তথ্য নিরাপদ সার্ভারে সংরক্ষিত থাকে। মোবাইল নম্বরই আপনার Login ID।';
 const rn=document.querySelector('#register .note');if(rn)rn.textContent='আপনার NID ও ব্যক্তিগত তথ্য প্রকাশ্যে দেখানো হবে না; শুধু অ্যাডমিন যাচাইয়ের জন্য দেখতে পারবেন।';
 
-let me=null,mine=[],open=[],offs=[],offOpen=null,registering=false,goAfter=false;
+let me=null,mine=[],open=[],offs=[],offOpen=null,registering=false,goAfter=false,wantType=null;
 const L=(bn,en)=>lang==='en'?en:bn;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -62,6 +62,14 @@ S.onAuth('user',user=>{
    if(!registering){toast(L('প্রোফাইল পাওয়া যায়নি। আবার আবেদন করুন।','Profile not found. Please apply again.'));S.logout('user').catch(()=>{})}
    renderAll();return;
   }
+  /* লগইনের সময় বাছা ধরনের সাথে অ্যাকাউন্টের ধরন না মিললে বের করে দেওয়া হবে */
+  if(wantType&&p.type!==wantType){
+   wantType=null;goAfter=false;me=null;
+   toast(L('Login ID, পাসওয়ার্ড বা অ্যাকাউন্টের ধরন সঠিক নয়।','Incorrect Login ID, password or account type.'));
+   S.logout('user').catch(()=>{});
+   renderAll();return;
+  }
+  wantType=null;
   me=p;
   const isDonorOk=me.status==='approved'&&me.type==='donor';
   if(isDonorOk&&!offOpen)offOpen=S.watchOpen(r=>{open=r;renderAll()},onErr);
@@ -150,8 +158,9 @@ $('loginForm').addEventListener('submit',async e=>{
  if(!validMobile(mobile))return toast(L('Login ID বা পাসওয়ার্ড সঠিক নয়।','Incorrect Login ID or password.'));
  btn.disabled=true;goAfter=true;
  const type=$('loginType').value;
- /* শুধু বাছা ধরনের অ্যাকাউন্টেই লগইন হবে; অন্য ধরনে ঢোকা যাবে না */
- const ids=type==='requester'?[mobile+'-r']:[mobile];
+ wantType=type==='requester'?'requester':'donor';
+ /* বাছা ধরনের আইডি আগে চেষ্টা হবে; পুরোনো অ্যাকাউন্টের জন্য অন্যটিও দেখা হবে। লগইনের পর প্রোফাইলের ধরন মিলিয়ে দেখা হয় */
+ const ids=type==='requester'?[mobile+'-r',mobile]:[mobile,mobile+'-r'];
  try{
   let ok=false,last=null;
   for(const id of ids){
@@ -161,7 +170,7 @@ $('loginForm').addEventListener('submit',async e=>{
   if(!ok)throw last;
   closeLogin();e.target.reset();
  }
- catch(err){goAfter=false;toast(err&&/invalid-credential|user-not-found|wrong-password/.test(err.code||'')?L('Login ID, পাসওয়ার্ড বা অ্যাকাউন্টের ধরন সঠিক নয়।','Incorrect Login ID, password or account type.'):S.errMsg(err,lang==='en'))}
+ catch(err){goAfter=false;wantType=null;toast(err&&/invalid-credential|user-not-found|wrong-password/.test(err.code||'')?L('Login ID, পাসওয়ার্ড বা অ্যাকাউন্টের ধরন সঠিক নয়।','Incorrect Login ID, password or account type.'):S.errMsg(err,lang==='en'))}
  btn.disabled=false;
 });
 
