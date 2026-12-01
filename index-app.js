@@ -4,7 +4,7 @@ const S=window.RStore;
 Object.assign(EN,{
 'পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)':'Password (at least 6 characters)','পাসওয়ার্ড আবার দিন':'Confirm password',
 'আবেদনে দেওয়া মোবাইল নম্বরই আপনার Login ID।':'The mobile number you applied with is your Login ID.',
-'আমার প্যানেলে যান':'Go to my panel','⬇ ইনস্টল':'⬇ Install','অ্যাকাউন্টের ধরন':'Account type','রক্তদাতা (রক্ত দিন)':'Blood donor (Give blood)','রক্তগ্রহীতা (রক্ত নিন)':'Blood requester (Need blood)',
+'আমার প্যানেলে যান':'Go to my panel','অ্যাকাউন্টের ধরন':'Account type','রক্তদাতা (রক্ত দিন)':'Blood donor (Give blood)','রক্তগ্রহীতা (রক্ত নিন)':'Blood requester (Need blood)',
 'আমার আবেদন':'My Requests','কীভাবে কাজ করে':'How it works','অ্যাকাউন্ট খুলুন':'Create an account','NID দিয়ে পরিচয় জমা দিন':'Submit your identity with NID','যাচাই ও অনুমোদন':'Verification & approval','অ্যাডমিন তথ্য যাচাই করে অনুমোদন দেন':'The admin verifies and approves','রক্ত দিন বা নিন':'Give or get blood','অনুমোদিত অনুরোধে সরাসরি যোগাযোগ করুন':'Contact directly on approved requests','সব রক্তের গ্রুপের রক্তদাতা ও রক্তগ্রহীতা এক জায়গায়। আপনার তথ্য নিরাপদ।':'Donors and requesters of every blood group in one place. Your data is safe.',
 'আপনার তথ্য নিরাপদ সার্ভারে সংরক্ষিত থাকে। মোবাইল নম্বরই আপনার Login ID।':'Your data is stored on a secure server. Your mobile number is your Login ID.',
 'আপনার NID ও ব্যক্তিগত তথ্য প্রকাশ্যে দেখানো হবে না; শুধু অ্যাডমিন যাচাইয়ের জন্য দেখতে পারবেন।':'Your NID and personal information are never shown publicly; only the admin can view them for verification.'
@@ -177,14 +177,35 @@ $('availability').addEventListener('click',async()=>{
  try{await S.setAvailable(me.id,on)}catch(err){sw.classList.toggle('on',!on);toast(S.errMsg(err,lang==='en'))}
 });
 
-/* ---------- ফোনে ইনস্টল ---------- */
+/* ---------- ইনস্টল ---------- */
+const APK_URL='https://github.com/muminalmujahid1/raktiva-android/releases/latest/download/RAKTIVA.apk';
 let dip=null;const ib=$('installBtn');
-if(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone)ib.hidden=true;
+const ua=navigator.userAgent;
+const isAndroid=/Android/i.test(ua);
+const isIOS=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+/* অ্যাপের ভেতরে বা ইনস্টল করা অবস্থায় বোতাম লুকানো থাকবে */
+if(window.Capacitor||window.matchMedia('(display-mode: standalone)').matches||navigator.standalone)ib.hidden=true;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e});
 window.addEventListener('appinstalled',()=>{ib.hidden=true;dip=null});
 ib.addEventListener('click',async()=>{
- if(dip){dip.prompt();try{await dip.userChoice}catch(_){}dip=null;return}
- toast(L('ব্রাউজারের মেনু (⋮) থেকে "Install app" বা "Add to Home screen" চাপুন।','Open the browser menu (⋮) and choose "Install app" or "Add to Home screen".'));
+ if(isAndroid){ /* Android: সরাসরি APK ডাউনলোড */
+  toast(L('ডাউনলোড শুরু হচ্ছে। শেষ হলে ফাইলটি খুলে ইনস্টল করুন।','Download is starting. Open the file when it finishes to install.'));
+  window.location.href=APK_URL;return;
+ }
+ if(dip){dip.prompt();try{await dip.userChoice}catch(_){}dip=null;return} /* কম্পিউটার */
+ if(isIOS)return toast(L('Safari-তে Share বোতাম চেপে "Add to Home Screen" বাছুন।','In Safari, tap Share and choose "Add to Home Screen".'));
+ toast(L('ব্রাউজারের মেনু থেকে "Install app" বাছুন।','Choose "Install app" from the browser menu.'));
+});
+
+/* ---------- অ্যান্ড্রয়েড অ্যাপের ব্যাক বাটন ---------- */
+const nativeApp=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;
+if(nativeApp)nativeApp.addListener('backButton',()=>{
+ const popups=document.querySelectorAll('.modalback.open');
+ if(popups.length){popups.forEach(m=>m.classList.remove('open'));return}
+ const active=document.querySelector('.screen.active'),id=active?active.id:'home';
+ if(id==='home'){nativeApp.exitApp();return}
+ if((id==='notifications'||id==='profile')&&me){showScreen(me.type==='donor'?'donor':'requests');return}
+ showScreen('home');
 });
 
 applyLang();renderAll();
