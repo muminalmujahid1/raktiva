@@ -70,7 +70,7 @@
   }
 
   const ERR = {
-    'auth/email-already-in-use': ['এই মোবাইল নম্বরে আগেই অ্যাকাউন্ট খোলা হয়েছে। লগইন করুন।', 'An account already exists for this number. Please log in.'],
+    'auth/email-already-in-use': ['এই মোবাইল নম্বর দিয়ে এই ধরনের অ্যাকাউন্ট আগেই খোলা হয়েছে। লগইন করুন।', 'This number already has this type of account. Please log in.'],
     'auth/invalid-credential': ['Login ID বা পাসওয়ার্ড সঠিক নয়।', 'Incorrect Login ID or password.'],
     'auth/user-not-found': ['Login ID বা পাসওয়ার্ড সঠিক নয়।', 'Incorrect Login ID or password.'],
     'auth/wrong-password': ['Login ID বা পাসওয়ার্ড সঠিক নয়।', 'Incorrect Login ID or password.'],
@@ -101,7 +101,7 @@
     /* ---------- সাধারণ ব্যবহারকারী ---------- */
     async register(p, pw, nid) {
       const { auth, db, Au, F } = await boot('user');
-      const cred = await Au.createUserWithEmailAndPassword(auth, p.mobile + MAIL, pw);
+      const cred = await Au.createUserWithEmailAndPassword(auth, p.mobile + (p.type === 'requester' ? '-r' : '') + MAIL, pw);
       const uid = cred.user.uid;
       try {
         const now = Date.now(), prof = {};
