@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#8f1726"><meta name="description" content="RAKTIVA — রক্তদাতা ও রক্তপ্রার্থীদের সংযোগ">
+  <title>RAKTIVA — রক্ত দিন, রক্ত নিন</title>
+  <link rel="manifest" href="manifest.json"><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar"><a class="brand" href="#" onclick="showPage('home')"><span class="brand-mark">R</span><span>RAKTIVA<small>Every Drop Can Save a Life</small></span></a><button class="menu-btn" onclick="showPage('login')">লগইন</button></header>
+<main>
+<section id="home" class="page active">
+  <div class="hero"><div class="eyebrow">YUMNELA GROUP-এর একটি উদ্যোগ</div><h1>এক ফোঁটা রক্ত,<br><em>বাঁচাতে পারে একটি জীবন।</em></h1><p>রক্তদাতা ও রক্তের প্রয়োজন এমন মানুষকে সহজে সংযুক্ত করার একটি প্ল্যাটফর্ম।</p>
+  <div class="choice-grid">
+    <button class="choice donor" onclick="openRegistration('donor')"><span class="choice-icon">🩸</span><b>রক্ত দিন</b><small>Donor Account</small><span class="arrow">→</span></button>
+    <button class="choice receiver" onclick="openRegistration('requester')"><span class="choice-icon">♡</span><b>রক্ত নিন</b><small>Blood Request Account</small><span class="arrow">→</span></button>
+  </div>
+  <div class="login-strip"><span>আগে থেকেই অ্যাকাউন্ট আছে?</span><button class="text-btn" onclick="showPage('login')">লগইন করুন →</button></div>
+  </div>
+  <div class="info-grid"><article><span>01</span><h3>নিরাপদ আবেদন</h3><p>প্রতিটি অ্যাকাউন্ট অ্যাডমিনের পর্যালোচনার পর সক্রিয় হবে।</p></article><article><span>02</span><h3>এলাকাভিত্তিক সংযোগ</h3><p>রক্তের গ্রুপ ও প্রয়োজনীয় এলাকার ভিত্তিতে দাতা খুঁজুন।</p></article><article><span>03</span><h3>সম্পূর্ণ বিনামূল্যে</h3><p>অ্যাকাউন্ট ও রক্তের আবেদন করতে কোনো ফি নেই।</p></article></div>
+</section>
+<section id="register" class="page">
+  <button class="back" onclick="showPage('home')">← ফিরে যান</button><div class="form-shell"><div class="form-heading"><div class="eyebrow">নতুন অ্যাকাউন্টের আবেদন</div><h2 id="regTitle">Donor Account</h2><p>সঠিক তথ্য দিয়ে ফর্মটি পূরণ করুন। আবেদন অ্যাডমিনের কাছে পর্যালোচনার জন্য যাবে।</p></div>
+  <form id="registrationForm" onsubmit="submitRegistration(event)">
+    <div class="form-grid">
+      <label>সম্পূর্ণ নাম *<input required name="name" placeholder="আপনার নাম"></label>
+      <label>মোবাইল নম্বর *<input required name="phone" inputmode="tel" placeholder="01XXXXXXXXX"></label>
+      <label>NID নম্বর *<input required name="nid" placeholder="NID নম্বর"></label>
+      <label>জন্মতারিখ *<input required name="dob" type="date"></label>
+      <label>রক্তের গ্রুপ <select name="blood"><option value="">নির্বাচন করুন</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></label>
+      <label>শিক্ষাগত যোগ্যতা<input name="education" placeholder="যেমন: HSC"></label>
+      <label>জেলা *<input required name="district" placeholder="জেলার নাম"></label>
+      <label>উপজেলা/থানা *<input required name="upazila" placeholder="উপজেলা/থানা"></label>
+      <label class="full">এলাকা ও বর্তমান ঠিকানা *<textarea required name="address" rows="2" placeholder="এলাকা, রাস্তা, ঠিকানা"></textarea></label>
+      <label class="full">NID-এর সামনের ছবি (ডেমো)<input type="file" accept="image/*"></label>
+      <label class="full">NID-এর পেছনের ছবি (ডেমো)<input type="file" accept="image/*"></label>
+      <div id="donorFields" class="full conditional">
+        <label>পেশা<select name="profession" id="profession" onchange="toggleProfession()"><option>Student</option><option>Job Holder</option><option>Business</option><option>Other</option></select></label>
+        <label id="professionDetail">শ্রেণি / প্রতিষ্ঠানের নাম<input name="profession_detail" placeholder="বিবরণ"></label>
+        <label class="full">কেন রক্তদান করতে চান?<textarea name="motivation" rows="2" placeholder="সংক্ষেপে লিখুন"></textarea></label>
+      </div>
+    </div>
+    <label class="consent"><input type="checkbox" required> আমি সম্মতি দিচ্ছি যে প্রদত্ত তথ্য অ্যাকাউন্ট যাচাইয়ের জন্য ব্যবহার করা হবে।</label>
+    <button class="primary wide" type="submit">আবেদন জমা দিন</button>
+    <p class="fineprint">এটি শুধু নমুনা। এখানে NID বা ব্যক্তিগত তথ্য আপলোড/সংরক্ষণ করবেন না।</p>
+  </form></div>
+</section>
+<section id="login" class="page"><button class="back" onclick="showPage('home')">← ফিরে যান</button><div class="login-card"><div class="brand-mark big">R</div><h2>স্বাগতম</h2><p>আপনার অ্যাকাউন্টে লগইন করুন</p><form onsubmit="demoLogin(event)"><label>Login ID<input required placeholder="আপনার Login ID"></label><label>Password<input required type="password" placeholder="আপনার Password"></label><button class="primary wide">লগইন</button></form><p class="fineprint">ডেমোতে যেকোনো তথ্য দিয়ে লগইন করলে নমুনা ড্যাশবোর্ড দেখাবে।</p></div></section>
+<section id="dashboard" class="page"><div class="dash-head"><div><div class="eyebrow">RAKTIVA ACCOUNT</div><h2>আপনার ড্যাশবোর্ড</h2></div><button class="outline" onclick="showPage('home')">লগআউট</button></div><div class="welcome"><h3>স্বাগতম, Demo User</h3><p>আপনার অ্যাকাউন্টের অবস্থা: <b class="status">ডেমো ভিউ</b></p></div><div class="dash-grid"><article class="dash-card"><span>🩸</span><h3>রক্তের গ্রুপ</h3><b>A+</b></article><article class="dash-card"><span>🔔</span><h3>নোটিফিকেশন</h3><b>০</b></article><article class="dash-card"><span>📍</span><h3>এলাকা</h3><b>আপনার এলাকা</b></article></div><div class="panel"><h3>দাতা availability</h3><p>রক্তদানের অনুরোধ পেতে আগ্রহী থাকলে চালু করুন।</p><label class="switch"><input type="checkbox"><span></span> আমি বর্তমানে রক্ত দিতে আগ্রহী</label></div><div class="panel"><h3>রক্তের আবেদন</h3><p>এই নমুনা সংস্করণে প্রকৃত আবেদন বা নোটিফিকেশন পাঠানো হয় না।</p><button class="primary" onclick="alert('এটি ডেমো। Backend যুক্ত হলে ফিচারটি কাজ করবে।')">নতুন আবেদন তৈরি</button></div></section>
+<section id="submitted" class="page"><div class="success-card"><div class="success-icon">✓</div><h2>আবেদন জমা হয়েছে</h2><p>আপনার আবেদনটি পর্যালোচনার জন্য অ্যাডমিনের কাছে পাঠানো হয়েছে। অনুমোদনের আগে অ্যাকাউন্ট ব্যবহার করা যাবে না।</p><button class="primary" onclick="showPage('home')">হোম পেজে ফিরুন</button></div></section>
+</main>
+<footer><b>RAKTIVA</b><span>© 2026 Yumnela Group · Demo Prototype</span><a href="admin.html">Admin Demo</a></footer>
+<script src="app.js"></script>
+</body></html>
