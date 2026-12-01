@@ -1,54 +1,293 @@
 <!doctype html>
 <html lang="bn">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#8f1726"><meta name="description" content="RAKTIVA — রক্তদাতা ও রক্তপ্রার্থীদের সংযোগ">
-  <title>RAKTIVA — রক্ত দিন, রক্ত নিন</title>
-  <link rel="manifest" href="manifest.json"><link rel="stylesheet" href="style.css">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1b3a"><meta name="description" content="RAKTIVA — রক্ত দিন, জীবন বাঁচান">
+<title>RAKTIVA</title>
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+:root{--navy:#0b1b3a;--navy2:#13294f;--red:#d91025;--red2:#ff3b4e;--red-dark:#b90d20;--bg:#f3f5fa;--ink:#101d36;--muted:#778093;--line:#e4e8ef;--green:#168052;--gold:#fff1cf;--white:#fff;--ease:cubic-bezier(.22,1,.36,1);--shadow:0 10px 30px -12px rgba(11,27,58,.25)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans Bengali","Hind Siliguri",sans-serif;font-size:14px;line-height:1.6;overflow-x:hidden;position:relative}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid rgba(217,16,37,.35);outline-offset:2px}
+
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden;background:linear-gradient(180deg,#f7f8fd 0%,#eef1f8 100%)}
+.bg i{position:absolute;border-radius:50%;filter:blur(70px);opacity:.55;animation:float 14s ease-in-out infinite}
+.bg i:nth-child(1){width:340px;height:340px;background:#ffc9d0;top:-90px;right:-80px}
+.bg i:nth-child(2){width:300px;height:300px;background:#cfdcff;bottom:-90px;left:-80px;animation-delay:-5s}
+.bg i:nth-child(3){width:200px;height:200px;background:#ffe3b8;top:45%;left:55%;animation-delay:-9s;opacity:.35}
+@keyframes float{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(24px,-30px) scale(1.08)}}
+
+.topbar{height:62px;background:linear-gradient(120deg,var(--navy),var(--navy2));color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 max(16px,calc((100% - 1120px)/2));position:sticky;top:0;z-index:20;box-shadow:0 6px 24px -10px rgba(11,27,58,.55)}
+.brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-weight:850;font-size:18px;letter-spacing:2px}
+.brand svg{width:32px;height:32px;transition:transform .5s var(--ease)}
+.brand:hover svg{transform:rotate(-8deg) scale(1.1)}
+.lang{border:1px solid rgba(255,255,255,.35);color:#fff;background:rgba(255,255,255,.08);backdrop-filter:blur(6px);border-radius:22px;padding:7px 16px;font-size:12px;transition:.25s}
+.lang:hover{background:#fff;color:var(--navy)}
+
+main{min-height:calc(100vh - 62px)}
+.screen{display:none}
+.screen.active{display:block;animation:screenIn .5s var(--ease)}
+@keyframes screenIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.screen.active .shell>*,.screen.active .formcard{animation:fadeUp .6s var(--ease) both}
+.screen.active .shell>*:nth-child(1){animation-delay:.04s}
+.screen.active .shell>*:nth-child(2){animation-delay:.1s}
+.screen.active .shell>*:nth-child(3){animation-delay:.16s}
+.screen.active .shell>*:nth-child(4){animation-delay:.22s}
+.screen.active .shell>*:nth-child(5){animation-delay:.28s}
+.screen.active .shell>*:nth-child(6){animation-delay:.34s}
+@keyframes fadeUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+
+.shell{width:min(100% - 28px,560px);margin:0 auto;padding:22px 0 110px}
+.welcome{text-align:center;padding:28px 0 24px;position:relative}
+.logowrap{position:relative;width:128px;height:128px;margin:0 auto 10px;display:grid;place-items:center}
+.logowrap:before,.logowrap:after{content:"";position:absolute;inset:8px;border-radius:50%;background:rgba(237,23,43,.18);animation:ring 2.6s ease-out infinite}
+.logowrap:after{animation-delay:1.3s}
+@keyframes ring{0%{transform:scale(.7);opacity:.9}100%{transform:scale(1.45);opacity:0}}
+.biglogo{width:106px;height:106px;display:block;position:relative;z-index:1;filter:drop-shadow(0 10px 14px rgba(237,23,43,.3));animation:beat 1.9s ease-in-out infinite}
+@keyframes beat{0%,100%{transform:scale(1)}14%{transform:scale(1.09)}28%{transform:scale(1)}42%{transform:scale(1.06)}70%{transform:scale(1)}}
+.welcome h1{font-size:36px;letter-spacing:6px;margin:0;font-weight:850;background:linear-gradient(90deg,var(--navy),var(--red) 70%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.welcome p{margin:4px 0 0;color:var(--muted);font-size:13.5px}
+
+.choice{position:relative;overflow:hidden;display:block;width:100%;text-align:left;border-radius:20px;padding:22px 20px;margin:14px 0;border:2px solid var(--navy);background:#fff;color:var(--navy);min-height:116px;box-shadow:var(--shadow);transition:transform .35s var(--ease),box-shadow .35s var(--ease)}
+.choice:before{content:"";position:absolute;top:0;left:-70%;width:50%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-20deg);transition:left .7s var(--ease)}
+.choice:hover:before{left:130%}
+.choice:hover{transform:translateY(-5px);box-shadow:0 18px 36px -14px rgba(11,27,58,.4)}
+.choice:active{transform:scale(.98)}
+.choice.primary{background:linear-gradient(135deg,var(--red2),var(--red) 55%,var(--red-dark));border-color:var(--red);color:#fff;box-shadow:0 14px 30px -12px rgba(217,16,37,.6)}
+.choice strong{display:block;font-size:22px;margin-bottom:1px}.choice b{display:block;font-size:14px;margin-bottom:6px}.choice small{font-size:11.5px;opacity:.85}
+.choice:after{content:"→";position:absolute;right:20px;top:50%;transform:translateY(-50%);font-size:24px;opacity:.5;transition:.35s var(--ease)}
+.choice:hover:after{right:14px;opacity:1}
+
+.loginwide{width:100%;border:1.5px solid var(--navy);border-radius:14px;background:#fff;color:var(--navy);padding:15px;font-weight:750;margin-top:2px;transition:.3s var(--ease)}
+.loginwide:hover{background:var(--navy);color:#fff;transform:translateY(-2px);box-shadow:var(--shadow)}
+.note{background:rgba(236,239,244,.85);border-radius:13px;color:#6f7888;font-size:11.5px;padding:12px 14px;margin-top:14px;border-left:3px solid #c6cdda}
+.credit{text-align:center;color:#7d8695;font-size:11px;margin-top:14px}
+
+.card{background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 4px 16px -8px rgba(21,33,59,.12);transition:transform .35s var(--ease),box-shadow .35s var(--ease)}
+.card:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.profile{display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,#fff,#fff6f7)}
+.blood{width:68px;height:68px;flex:none;border-radius:22px;background:linear-gradient(135deg,var(--red2),var(--red-dark));color:#fff;display:grid;place-items:center;font-size:24px;font-weight:850;box-shadow:0 10px 20px -8px rgba(217,16,37,.6)}
+.profile .blood{animation:beat 2.4s ease-in-out infinite}
+.profile h3{font-size:15px;margin:0 0 2px}.profile p{font-size:12px;color:#566176;margin:0}
+.tag{display:inline-block;background:#e1f4e9;color:#16744c;border-radius:20px;padding:2px 10px;font-size:11px;font-weight:800;margin-top:5px}.tag.pending{background:var(--gold);color:#8b5c0b}
+.card h2{font-size:17px;margin:0 0 10px}.card p{margin:5px 0;color:#667185;font-size:12px}
+.card-title{display:flex;justify-content:space-between;align-items:center;margin:18px 0 8px;gap:10px}.card-title h2{font-size:18px;margin:0}
+
+.switchrow{display:flex;align-items:center;justify-content:space-between;gap:12px}.switchrow b{display:block;font-size:14px}.switchrow small{display:block;color:var(--muted);font-size:11px}
+.switch{width:52px;height:30px;border-radius:20px;background:#cbd2dd;border:0;padding:3px;flex:none;transition:background .3s}
+.switch:after{content:"";display:block;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25);transition:transform .35s var(--ease)}
+.switch.on{background:var(--green)}.switch.on:after{transform:translateX(22px)}
+
+.request{border:2px solid var(--red);border-radius:17px;padding:14px;display:flex;gap:13px;background:#fff;position:relative;overflow:hidden}
+.request:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(217,16,37,.07),transparent 60%);pointer-events:none}
+.request .blood{width:56px;height:56px;border-radius:17px;font-size:20px}
+.request h3{font-size:14.5px;margin:0}.request p{margin:2px 0;color:#596477;font-size:12px}
+.pill{display:inline-block;padding:2px 9px;border-radius:20px;background:#ffe6e9;color:var(--red);font-size:10px;font-weight:800;margin-right:4px}
+.pill:first-child{animation:blink 1.6s ease-in-out infinite}
+@keyframes blink{50%{opacity:.55}}
+.pill.blue{background:#e8efff;color:#315a9c}
+
+.btn{border:0;border-radius:13px;padding:12px 17px;font-weight:750;transition:transform .25s var(--ease),box-shadow .25s,background .25s;position:relative;overflow:hidden}
+.btn:hover{transform:translateY(-2px)}.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.6;cursor:not-allowed}
+.btn-red{background:linear-gradient(135deg,var(--red2),var(--red));color:#fff;box-shadow:0 8px 18px -8px rgba(217,16,37,.7)}
+.btn-red:hover{background:linear-gradient(135deg,var(--red),var(--red-dark));box-shadow:0 12px 22px -8px rgba(217,16,37,.8)}
+.btn-outline{background:#fff;border:1.5px solid var(--navy);color:var(--navy)}.btn-outline:hover{background:var(--navy);color:#fff}
+.btn-green{background:var(--green);color:#fff}.btnrow{display:flex;gap:9px}.btnrow .btn{flex:1}
+.ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.55);transform:scale(0);animation:rip .6s ease-out;pointer-events:none}
+@keyframes rip{to{transform:scale(3.2);opacity:0}}
+
+.bottomnav{position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);height:calc(66px + env(safe-area-inset-bottom));display:none;justify-content:center;z-index:25;padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -8px 24px -14px rgba(11,27,58,.3)}
+.bottomnav.show{display:flex;animation:navIn .5s var(--ease)}
+@keyframes navIn{from{transform:translateY(100%)}to{transform:none}}
+.navitem{border:0;background:none;color:#8790a0;flex:1;max-width:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10.5px;position:relative;transition:color .25s}
+.navitem .ico{font-size:20px;line-height:1.2;transition:transform .35s var(--ease)}
+.navitem:after{content:"";position:absolute;top:0;left:30%;right:30%;height:3px;border-radius:0 0 4px 4px;background:var(--red);transform:scaleX(0);transition:transform .35s var(--ease)}
+.navitem.active{color:var(--red);font-weight:800}.navitem.active .ico{transform:translateY(-2px) scale(1.15)}.navitem.active:after{transform:scaleX(1)}
+.navitem:hover .ico{transform:translateY(-2px)}
+
+.formwrap{width:min(100% - 28px,640px);margin:auto;padding:22px 0 100px}
+.formcard{background:rgba(255,255,255,.95);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.formcard:before{content:"";position:absolute;top:0;left:0;right:0;height:5px;background:linear-gradient(90deg,var(--red),var(--red2),var(--navy))}
+.formcard h2{margin:6px 0 4px;font-size:21px}.sub{color:var(--muted);font-size:12px;margin:0 0 18px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}.field{display:flex;flex-direction:column;gap:5px}.field.full{grid-column:1/-1}.field label{font-size:12px;font-weight:750}
+.field input,.field select,.field textarea{border:1.5px solid #dce1e9;border-radius:11px;padding:11px 12px;background:#fff;min-width:0;width:100%;color:var(--ink);transition:border-color .25s,box-shadow .25s}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 4px rgba(217,16,37,.12)}
+.field input[type=file]{padding:8px;background:#f8f9fc;font-size:12px}
+.field input[type=file]::file-selector-button{border:0;background:var(--navy);color:#fff;border-radius:8px;padding:6px 12px;margin-right:10px;cursor:pointer}
+.field textarea{min-height:76px;resize:vertical}.required{color:var(--red)}
+.form-actions{display:flex;gap:9px;margin-top:18px}.form-actions>*{flex:1}
+
+.modalback{position:fixed;inset:0;background:rgba(7,20,45,.7);backdrop-filter:blur(5px);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50;opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
+.modalback.open{opacity:1;visibility:visible}
+.modal{width:min(430px,100%);max-height:92vh;overflow:auto;background:#fff;border-radius:22px;padding:22px;transform:translateY(30px) scale(.94);transition:transform .45s var(--ease);box-shadow:0 30px 60px -20px rgba(0,0,0,.5)}
+.modalback.open .modal{transform:none}
+.modal h2{margin:0 0 14px}.modal .field{margin:10px 0}
+.close{float:right;border:0;background:#eff1f5;border-radius:10px;padding:3px 11px;font-size:20px;transition:.25s}.close:hover{background:var(--red);color:#fff;transform:rotate(90deg)}
+
+.toast{position:fixed;bottom:90px;left:50%;transform:translate(-50%,24px);background:var(--navy);color:#fff;padding:12px 18px;border-radius:13px;opacity:0;pointer-events:none;z-index:70;width:max-content;max-width:90%;font-size:12.5px;box-shadow:0 14px 30px -10px rgba(0,0,0,.5);transition:.4s var(--ease);border-left:4px solid var(--red2)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media(min-width:800px){
+.shell{width:min(100% - 60px,960px);padding-top:40px}
+.welcome{padding:24px 0 30px}.logowrap{width:140px;height:140px}.biglogo{width:112px;height:112px}.welcome h1{font-size:44px;letter-spacing:8px}.welcome p{font-size:15px}
+.homechoices{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.choice{min-height:160px;padding:28px}.choice strong{font-size:26px}
+.loginwide,.note,.credit{max-width:600px;margin-left:auto;margin-right:auto}.loginwide{display:block}
+.profile-layout{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.bottomnav{max-width:560px;left:50%;right:auto;width:100%;transform:translateX(-50%);bottom:14px;border:1px solid var(--line);border-radius:22px;height:68px;padding-bottom:0;box-shadow:0 20px 40px -16px rgba(11,27,58,.45)}
+.bottomnav.show{animation:navInD .5s var(--ease)}
+@keyframes navInD{from{transform:translate(-50%,120%)}to{transform:translate(-50%,0)}}
+.navitem:after{top:auto;bottom:6px;height:4px;border-radius:4px}
+.formwrap{padding-top:44px}.formcard{padding:30px}
+.toast{bottom:100px}
+}
+@media(min-width:1100px){.shell{width:min(100% - 80px,1000px)}}
+@media(max-width:420px){.welcome{padding-top:16px}.biglogo{width:92px;height:92px}.logowrap{width:110px;height:110px}.welcome h1{font-size:30px}.choice{min-height:106px;padding:18px}.grid{grid-template-columns:1fr}.field.full{grid-column:auto}.shell{padding-top:12px}.form-actions{flex-direction:column-reverse}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+.pill.green,.pill.gold,.pill.gray,.pill.blue{animation:none}
+.pill.green{background:#e1f4e9;color:#16744c}.pill.gold{background:var(--gold);color:#8b5c0b}.pill.gray{background:#eceff4;color:#6f7888}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}.kv:last-child{border:0}.kv span{color:var(--muted)}.kv b{text-align:right;overflow-wrap:anywhere}
+.request a{color:var(--red);font-weight:750;text-decoration:none}
+</style>
+<script src="firebase-config.js"></script>
+<script src="raktiva-store.js"></script>
 </head>
 <body>
-<header class="topbar"><a class="brand" href="#" onclick="showPage('home')"><span class="brand-mark">R</span><span>RAKTIVA<small>Every Drop Can Save a Life</small></span></a><button class="menu-btn" onclick="showPage('login')">লগইন</button></header>
+<div class="bg" aria-hidden="true"><i></i><i></i><i></i></div>
+<header class="topbar">
+<a class="brand" href="#" onclick="showScreen('home');return false">
+<svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="10" fill="white"/><path d="M20 32S5 23 5 14.5C5 7 14 4 20 11c6-7 15-4 15 3.5C35 23 20 32 20 32Z" stroke="#d91025" stroke-width="3.6" stroke-linejoin="round"/><path d="M20 12c-3 5-7 8-7 11a7 7 0 0 0 14 0c0-3-4-6-7-11Z" fill="#d91025"/></svg>
+RAKTIVA</a>
+<button class="lang" id="langBtn" type="button" onclick="toggleLanguage()">English</button>
+</header>
 <main>
-<section id="home" class="page active">
-  <div class="hero"><div class="eyebrow">YUMNELA GROUP-এর একটি উদ্যোগ</div><h1>এক ফোঁটা রক্ত,<br><em>বাঁচাতে পারে একটি জীবন।</em></h1><p>রক্তদাতা ও রক্তের প্রয়োজন এমন মানুষকে সহজে সংযুক্ত করার একটি প্ল্যাটফর্ম।</p>
-  <div class="choice-grid">
-    <button class="choice donor" onclick="openRegistration('donor')"><span class="choice-icon">🩸</span><b>রক্ত দিন</b><small>Donor Account</small><span class="arrow">→</span></button>
-    <button class="choice receiver" onclick="openRegistration('requester')"><span class="choice-icon">♡</span><b>রক্ত নিন</b><small>Blood Request Account</small><span class="arrow">→</span></button>
-  </div>
-  <div class="login-strip"><span>আগে থেকেই অ্যাকাউন্ট আছে?</span><button class="text-btn" onclick="showPage('login')">লগইন করুন →</button></div>
-  </div>
-  <div class="info-grid"><article><span>01</span><h3>নিরাপদ আবেদন</h3><p>প্রতিটি অ্যাকাউন্ট অ্যাডমিনের পর্যালোচনার পর সক্রিয় হবে।</p></article><article><span>02</span><h3>এলাকাভিত্তিক সংযোগ</h3><p>রক্তের গ্রুপ ও প্রয়োজনীয় এলাকার ভিত্তিতে দাতা খুঁজুন।</p></article><article><span>03</span><h3>সম্পূর্ণ বিনামূল্যে</h3><p>অ্যাকাউন্ট ও রক্তের আবেদন করতে কোনো ফি নেই।</p></article></div>
+<section class="screen active" id="home">
+<div class="shell">
+<div class="welcome">
+<div class="logowrap"><svg class="biglogo" viewBox="0 0 120 120" fill="none" aria-label="RAKTIVA logo"><path d="M60 105S9 73 9 42C9 15 42 5 60 29 78 5 111 15 111 42c0 31-51 63-51 63Z" stroke="#ed172b" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M60 34C51 48 39 58 39 72a21 21 0 0 0 42 0c0-14-12-24-21-38Z" fill="#ed172b"/></svg></div>
+<h1>RAKTIVA</h1><p>প্রতিটি ফোঁটা একটি জীবন বাঁচাতে পারে।</p>
+</div>
+<div class="homechoices">
+<button class="choice primary" onclick="openRegister('donor')"><strong>রক্ত দিন</strong><b>Become a Donor</b><small>মানবিক উদ্যোগে রক্তদাতা হিসেবে যোগ দিন</small></button>
+<button class="choice" onclick="openRegister('requester')"><strong>রক্ত নিন</strong><b>Need Blood</b><small>বিনামূল্যে অ্যাকাউন্ট খুলে রক্তের আবেদন করুন</small></button>
+</div>
+<button class="loginwide" id="loginWideBtn" onclick="openLogin()">লগইন</button>
+<div class="note">রক্তদানের চূড়ান্ত যোগ্যতা, পরীক্ষা ও ক্রসম্যাচ অবশ্যই হাসপাতাল বা অনুমোদিত ব্লাড ব্যাংকে নিশ্চিত করুন।</div>
+<div class="credit">Yumnela Group-এর একটি উদ্যোগ</div>
+</div>
 </section>
-<section id="register" class="page">
-  <button class="back" onclick="showPage('home')">← ফিরে যান</button><div class="form-shell"><div class="form-heading"><div class="eyebrow">নতুন অ্যাকাউন্টের আবেদন</div><h2 id="regTitle">Donor Account</h2><p>সঠিক তথ্য দিয়ে ফর্মটি পূরণ করুন। আবেদন অ্যাডমিনের কাছে পর্যালোচনার জন্য যাবে।</p></div>
-  <form id="registrationForm" onsubmit="submitRegistration(event)">
-    <div class="form-grid">
-      <label>সম্পূর্ণ নাম *<input required name="name" placeholder="আপনার নাম"></label>
-      <label>মোবাইল নম্বর *<input required name="phone" inputmode="tel" placeholder="01XXXXXXXXX"></label>
-      <label>NID নম্বর *<input required name="nid" placeholder="NID নম্বর"></label>
-      <label>জন্মতারিখ *<input required name="dob" type="date"></label>
-      <label>রক্তের গ্রুপ <select name="blood"><option value="">নির্বাচন করুন</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></label>
-      <label>শিক্ষাগত যোগ্যতা<input name="education" placeholder="যেমন: HSC"></label>
-      <label>জেলা *<input required name="district" placeholder="জেলার নাম"></label>
-      <label>উপজেলা/থানা *<input required name="upazila" placeholder="উপজেলা/থানা"></label>
-      <label class="full">এলাকা ও বর্তমান ঠিকানা *<textarea required name="address" rows="2" placeholder="এলাকা, রাস্তা, ঠিকানা"></textarea></label>
-      <label class="full">NID-এর সামনের ছবি (ডেমো)<input type="file" accept="image/*"></label>
-      <label class="full">NID-এর পেছনের ছবি (ডেমো)<input type="file" accept="image/*"></label>
-      <div id="donorFields" class="full conditional">
-        <label>পেশা<select name="profession" id="profession" onchange="toggleProfession()"><option>Student</option><option>Job Holder</option><option>Business</option><option>Other</option></select></label>
-        <label id="professionDetail">শ্রেণি / প্রতিষ্ঠানের নাম<input name="profession_detail" placeholder="বিবরণ"></label>
-        <label class="full">কেন রক্তদান করতে চান?<textarea name="motivation" rows="2" placeholder="সংক্ষেপে লিখুন"></textarea></label>
-      </div>
-    </div>
-    <label class="consent"><input type="checkbox" required> আমি সম্মতি দিচ্ছি যে প্রদত্ত তথ্য অ্যাকাউন্ট যাচাইয়ের জন্য ব্যবহার করা হবে।</label>
-    <button class="primary wide" type="submit">আবেদন জমা দিন</button>
-    <p class="fineprint">এটি শুধু নমুনা। এখানে NID বা ব্যক্তিগত তথ্য আপলোড/সংরক্ষণ করবেন না।</p>
-  </form></div>
+
+<section class="screen" id="donor">
+<div class="shell">
+<div class="card profile"><div class="blood" id="donorBlood">B+</div><div><h3 id="donorName">রক্তদাতা</h3><p id="donorArea">আপনার এলাকা</p><span class="tag pending" id="donorTag">যাচাই অপেক্ষমাণ</span></div></div>
+<div class="card"><div class="switchrow"><div><b>এখন রক্ত দিতে আগ্রহী</b><small>বন্ধ থাকলে নতুন আবেদনের নোটিফিকেশন পাবেন না।</small></div><button class="switch on" id="availability" aria-label="রক্তদানের availability চালু বা বন্ধ" onclick="this.classList.toggle('on')"></button></div></div>
+<div class="card-title"><h2>রক্তের আবেদন</h2></div>
+<div id="donorRequests"></div>
+<div class="note">Verified ব্যাজ শুধু পরিচয় যাচাই বোঝায়; রক্তদানের চিকিৎসাগত যোগ্যতার নিশ্চয়তা নয়।</div>
+</div>
 </section>
-<section id="login" class="page"><button class="back" onclick="showPage('home')">← ফিরে যান</button><div class="login-card"><div class="brand-mark big">R</div><h2>স্বাগতম</h2><p>আপনার অ্যাকাউন্টে লগইন করুন</p><form onsubmit="demoLogin(event)"><label>Login ID<input required placeholder="আপনার Login ID"></label><label>Password<input required type="password" placeholder="আপনার Password"></label><button class="primary wide">লগইন</button></form><p class="fineprint">ডেমোতে যেকোনো তথ্য দিয়ে লগইন করলে নমুনা ড্যাশবোর্ড দেখাবে।</p></div></section>
-<section id="dashboard" class="page"><div class="dash-head"><div><div class="eyebrow">RAKTIVA ACCOUNT</div><h2>আপনার ড্যাশবোর্ড</h2></div><button class="outline" onclick="showPage('home')">লগআউট</button></div><div class="welcome"><h3>স্বাগতম, Demo User</h3><p>আপনার অ্যাকাউন্টের অবস্থা: <b class="status">ডেমো ভিউ</b></p></div><div class="dash-grid"><article class="dash-card"><span>🩸</span><h3>রক্তের গ্রুপ</h3><b>A+</b></article><article class="dash-card"><span>🔔</span><h3>নোটিফিকেশন</h3><b>০</b></article><article class="dash-card"><span>📍</span><h3>এলাকা</h3><b>আপনার এলাকা</b></article></div><div class="panel"><h3>দাতা availability</h3><p>রক্তদানের অনুরোধ পেতে আগ্রহী থাকলে চালু করুন।</p><label class="switch"><input type="checkbox"><span></span> আমি বর্তমানে রক্ত দিতে আগ্রহী</label></div><div class="panel"><h3>রক্তের আবেদন</h3><p>এই নমুনা সংস্করণে প্রকৃত আবেদন বা নোটিফিকেশন পাঠানো হয় না।</p><button class="primary" onclick="alert('এটি ডেমো। Backend যুক্ত হলে ফিচারটি কাজ করবে।')">নতুন আবেদন তৈরি</button></div></section>
-<section id="submitted" class="page"><div class="success-card"><div class="success-icon">✓</div><h2>আবেদন জমা হয়েছে</h2><p>আপনার আবেদনটি পর্যালোচনার জন্য অ্যাডমিনের কাছে পাঠানো হয়েছে। অনুমোদনের আগে অ্যাকাউন্ট ব্যবহার করা যাবে না।</p><button class="primary" onclick="showPage('home')">হোম পেজে ফিরুন</button></div></section>
+
+<section class="screen" id="requests">
+<div class="shell">
+<div class="card-title"><h2>রক্তের আবেদন</h2><button class="btn btn-red" onclick="openRequest()">+ নতুন আবেদন</button></div>
+<div id="myRequests"></div>
+</div>
+</section>
+
+<section class="screen" id="notifications"><div class="shell"><div class="card-title"><h2>নোটিফিকেশন</h2></div><div id="notifList"></div></div></section>
+<section class="screen" id="profile"><div class="shell"><div class="card-title"><h2>আমার প্রোফাইল</h2></div><div id="profileBox"></div><div class="card"><button class="btn btn-outline" onclick="logout()">লগআউট / হোম</button></div></div></section>
+<section class="screen" id="register">
+<div class="formwrap"><div class="formcard"><h2 id="regTitle">অ্যাকাউন্টের আবেদন</h2><p class="sub">সঠিক তথ্য দিন। যাচাই ও অনুমোদনের পর অ্যাকাউন্ট সক্রিয় হবে।</p>
+<form id="regForm"><input type="hidden" id="regType">
+<div class="grid">
+<div class="field"><label>পূর্ণ নাম <span class="required">*</span></label><input required name="name" autocomplete="name"></div>
+<div class="field"><label>মোবাইল নম্বর <span class="required">*</span></label><input required name="mobile" type="tel" placeholder="01XXXXXXXXX"></div>
+<div class="field"><label>জন্মতারিখ <span class="required">*</span></label><input required name="dob" type="date"></div>
+<div class="field"><label>NID নম্বর <span class="required">*</span></label><input required name="nid" inputmode="numeric"></div>
+<div class="field"><label>NID সামনের ছবি <span class="required">*</span></label><input required name="nidFront" type="file" accept="image/*"></div>
+<div class="field"><label>NID পেছনের ছবি <span class="required">*</span></label><input required name="nidBack" type="file" accept="image/*"></div>
+<div class="field donorfield"><label>রক্তের গ্রুপ <span class="required">*</span></label><select name="blood"><option value="">নির্বাচন করুন</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></div>
+<div class="field donorfield"><label>পেশা</label><select name="profession"><option>শিক্ষার্থী</option><option>চাকরিজীবী</option><option>ব্যবসায়ী</option><option>অন্যান্য</option></select></div>
+<div class="field"><label>জেলা <span class="required">*</span></label><input required name="district"></div>
+<div class="field"><label>উপজেলা / থানা <span class="required">*</span></label><input required name="upazila"></div>
+<div class="field"><label>পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর) <span class="required">*</span></label><input required name="password" type="password" minlength="6" autocomplete="new-password"></div>
+<div class="field"><label>পাসওয়ার্ড আবার দিন <span class="required">*</span></label><input required name="password2" type="password" minlength="6" autocomplete="new-password"></div>
+<div class="field full"><label>এলাকা ও বিস্তারিত ঠিকানা <span class="required">*</span></label><textarea required name="address"></textarea></div>
+<div class="field full donorfield"><label>রক্তদানে আগ্রহের কারণ</label><textarea name="reason"></textarea></div>
+</div>
+<div class="note">আপনার NID ও ব্যক্তিগত তথ্য প্রকাশ্যে দেখানো হবে না; শুধু অ্যাডমিন যাচাইয়ের জন্য দেখতে পারবেন।</div>
+<div class="form-actions"><button type="button" class="btn btn-outline" onclick="showScreen('home')">ফিরে যান</button><button class="btn btn-red" type="submit">আবেদন চালিয়ে যান</button></div>
+</form></div></div>
+</section>
 </main>
-<footer><b>RAKTIVA</b><span>© 2026 Yumnela Group · Demo Prototype</span><a href="admin.html">Admin Demo</a></footer>
-<script src="app.js"></script>
+<nav class="bottomnav" id="bottomnav">
+<button class="navitem active" data-screen="donor" onclick="showScreen('donor',this)"><span class="ico">⌂</span>হোম</button>
+<button class="navitem" data-screen="requests" onclick="showScreen('requests',this)"><span class="ico">＋</span>নতুন আবেদন</button>
+<button class="navitem" data-screen="notifications" onclick="showScreen('notifications',this)"><span class="ico">🔔</span>নোটিফিকেশন</button>
+<button class="navitem" data-screen="profile" onclick="showScreen('profile',this)"><span class="ico">☻</span>প্রোফাইল</button>
+</nav>
+<div class="modalback" id="loginModal"><div class="modal"><button class="close" onclick="closeLogin()" aria-label="বন্ধ করুন">×</button><h2>লগইন</h2><p class="sub" style="margin:-8px 0 4px">আবেদনে দেওয়া মোবাইল নম্বরই আপনার Login ID।</p><form id="loginForm"><div class="field"><label>Login ID</label><input required autocomplete="username" inputmode="numeric"></div><div class="field"><label>পাসওয়ার্ড</label><input required type="password" autocomplete="current-password"></div><button class="btn btn-red" style="width:100%;margin-top:10px">লগইন</button></form><div class="note">আপনার তথ্য নিরাপদ সার্ভারে সংরক্ষিত থাকে। মোবাইল নম্বরই আপনার Login ID।</div></div></div>
+<div class="modalback" id="requestModal"><div class="modal"><button class="close" onclick="closeRequest()" aria-label="বন্ধ করুন">×</button><h2>নতুন রক্তের আবেদন</h2><p class="sub">রক্তের প্রয়োজনের তথ্য দিন</p><form id="requestForm"><div class="field"><label>রক্তের গ্রুপ</label><select required><option value="">নির্বাচন করুন</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></div><div class="field"><label>কত ব্যাগ প্রয়োজন</label><input type="number" min="1" max="50" required></div><div class="field"><label>হাসপাতাল / ঠিকানা</label><input required maxlength="300"></div><div class="field"><label>প্রয়োজনের তারিখ ও সময়</label><input type="datetime-local" required></div><button class="btn btn-red" style="width:100%;margin-top:14px">আবেদন জমা দিন</button></form></div></div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+const screens=['home','donor','requests','notifications','profile','register'];
+function showScreen(id,el){screens.forEach(s=>document.getElementById(s)?.classList.toggle('active',s===id));const logged=['donor','requests','notifications','profile'].includes(id);document.getElementById('bottomnav').classList.toggle('show',logged);document.querySelectorAll('.navitem').forEach(n=>n.classList.toggle('active',n.dataset.screen===id));window.scrollTo({top:0,behavior:'smooth'})}
+function openRegister(type){document.getElementById('regType').value=type;document.getElementById('regTitle').textContent=type==='donor'?'রক্তদাতা অ্যাকাউন্টের আবেদন':'রক্তের অনুরোধ অ্যাকাউন্টের আবেদন';document.querySelectorAll('.donorfield').forEach(e=>{e.style.display=type==='donor'?'flex':'none';const c=e.querySelector('select');if(c)c.required=type==='donor'&&c.name==='blood'});showScreen('register');applyLang()}
+function openLogin(){document.getElementById('loginModal').classList.add('open')}function closeLogin(){document.getElementById('loginModal').classList.remove('open')}
+function openRequest(){document.getElementById('requestModal').classList.add('open')}function closeRequest(){document.getElementById('requestModal').classList.remove('open')}
+let toastTimer;
+function toast(t){const x=document.getElementById('toast');x.textContent=T(t);x.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>x.classList.remove('show'),3500)}
+/* ===== Language (বাংলা / English) ===== */
+const EN={
+'প্রতিটি ফোঁটা একটি জীবন বাঁচাতে পারে।':'Every drop can save a life.',
+'রক্ত দিন':'Give Blood','মানবিক উদ্যোগে রক্তদাতা হিসেবে যোগ দিন':'Join our humanitarian mission as a blood donor',
+'রক্ত নিন':'Get Blood','বিনামূল্যে অ্যাকাউন্ট খুলে রক্তের আবেদন করুন':'Open a free account and request blood',
+'লগইন':'Login',
+'রক্তদানের চূড়ান্ত যোগ্যতা, পরীক্ষা ও ক্রসম্যাচ অবশ্যই হাসপাতাল বা অনুমোদিত ব্লাড ব্যাংকে নিশ্চিত করুন।':'Always confirm final donor eligibility, tests and crossmatch at a hospital or an approved blood bank.',
+'Yumnela Group-এর একটি উদ্যোগ':'An initiative of Yumnela Group',
+'রক্তদাতা':'Blood Donor','আপনার এলাকা':'Your area','যাচাই অপেক্ষমাণ':'Verification pending',
+'এখন রক্ত দিতে আগ্রহী':'Available to donate now','বন্ধ থাকলে নতুন আবেদনের নোটিফিকেশন পাবেন না।':'If turned off, you will not receive notifications for new requests.',
+'রক্তের আবেদন':'Blood Requests','জরুরি':'Urgent','সক্রিয়':'Active',
+'এখানে অনুমোদিত ও সক্রিয় রক্তের আবেদনগুলো দেখানো হবে।':'Approved and active blood requests will be shown here.',
+'Verified ব্যাজ শুধু পরিচয় যাচাই বোঝায়; রক্তদানের চিকিৎসাগত যোগ্যতার নিশ্চয়তা নয়।':'The Verified badge only confirms identity; it is not a guarantee of medical eligibility to donate.',
+'+ নতুন আবেদন':'+ New Request',
+'নোটিফিকেশন':'Notifications',
+'আমার প্রোফাইল':'My Profile',
+'লগআউট / হোম':'Logout / Home',
+'অ্যাকাউন্টের আবেদন':'Account Application','রক্তদাতা অ্যাকাউন্টের আবেদন':'Blood Donor Account Application','রক্তের অনুরোধ অ্যাকাউন্টের আবেদন':'Blood Requester Account Application',
+'সঠিক তথ্য দিন। যাচাই ও অনুমোদনের পর অ্যাকাউন্ট সক্রিয় হবে।':'Please provide correct information. Your account will be activated after verification and approval.',
+'পূর্ণ নাম':'Full name','মোবাইল নম্বর':'Mobile number','জন্মতারিখ':'Date of birth','NID নম্বর':'NID number',
+'NID সামনের ছবি':'NID front photo','NID পেছনের ছবি':'NID back photo','রক্তের গ্রুপ':'Blood group','পেশা':'Profession',
+'জেলা':'District','উপজেলা / থানা':'Upazila / Thana','এলাকা ও বিস্তারিত ঠিকানা':'Area and detailed address','রক্তদানে আগ্রহের কারণ':'Reason for donating blood',
+'নির্বাচন করুন':'Select','শিক্ষার্থী':'Student','চাকরিজীবী':'Employee','ব্যবসায়ী':'Business owner','অন্যান্য':'Other',
+'ফিরে যান':'Go Back','আবেদন চালিয়ে যান':'Continue Application',
+'হোম':'Home','নতুন আবেদন':'New Request','প্রোফাইল':'Profile',
+'পাসওয়ার্ড':'Password',
+'নতুন রক্তের আবেদন':'New Blood Request','রক্তের প্রয়োজনের তথ্য দিন':'Enter the blood requirement details',
+'কত ব্যাগ প্রয়োজন':'Bags needed','হাসপাতাল / ঠিকানা':'Hospital / Address','প্রয়োজনের তারিখ ও সময়':'Date and time needed','আবেদন জমা দিন':'Submit Request',
+'রক্তদানের availability চালু বা বন্ধ':'Turn donation availability on or off','বন্ধ করুন':'Close'
+};
+let lang='bn';try{lang=localStorage.getItem('raktiva_lang')||'bn'}catch(e){}
+const orig=new WeakMap();
+function T(s){return lang==='en'&&EN[s]?EN[s]:s}
+function applyLang(){
+document.documentElement.lang=lang==='en'?'en':'bn';
+const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),nodes=[];let n;while(n=w.nextNode())nodes.push(n);
+nodes.forEach(n=>{const p=n.parentNode.nodeName;if(p==='SCRIPT'||p==='STYLE')return;const src=orig.has(n)?orig.get(n):n.nodeValue,k=src.trim();if(EN[k]){orig.set(n,src);n.nodeValue=lang==='en'?src.replace(k,EN[k]):src}});
+document.querySelectorAll('[aria-label]').forEach(e=>{const b=e.dataset.bn||e.getAttribute('aria-label');if(EN[b]){e.dataset.bn=b;e.setAttribute('aria-label',lang==='en'?EN[b]:b)}});
+document.getElementById('langBtn').textContent=lang==='en'?'বাংলা':'English';
+}
+function toggleLanguage(){lang=lang==='en'?'bn':'en';try{localStorage.setItem('raktiva_lang',lang)}catch(e){}applyLang()}
+applyLang();
+document.querySelectorAll('.modalback').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open')}));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.modalback.open').forEach(m=>m.classList.remove('open'))});
+document.addEventListener('click',e=>{const b=e.target.closest('.btn-red,.btn-outline');if(!b)return;const r=b.getBoundingClientRect(),s=Math.max(r.width,r.height),d=document.createElement('span');d.className='ripple';d.style.cssText=`width:${s}px;height:${s}px;left:${e.clientX-r.left-s/2}px;top:${e.clientY-r.top-s/2}px`;b.appendChild(d);setTimeout(()=>d.remove(),600)});
+</script>
+<script src="index-app.js"></script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 </body></html>
