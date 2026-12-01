@@ -154,6 +154,20 @@ main{min-height:calc(100vh - 62px)}
 .kv{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}.kv:last-child{border:0}.kv span{color:var(--muted)}.kv b{text-align:right;overflow-wrap:anywhere}
 .request a{color:var(--red);font-weight:750;text-decoration:none}
 </style>
+<style>
+.topact{display:flex;gap:8px;align-items:center}
+.how{margin:22px 0 4px;text-align:center}
+.how h2{font-size:18px;margin:0 0 14px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.step{background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:16px;padding:14px 10px;box-shadow:0 4px 16px -8px rgba(21,33,59,.12)}
+.step i{display:grid;place-items:center;width:30px;height:30px;margin:0 auto 8px;border-radius:50%;background:linear-gradient(135deg,var(--red2),var(--red));color:#fff;font-style:normal;font-weight:800;font-size:14px}
+.step b{display:block;font-size:12.5px;margin-bottom:3px}.step small{display:block;color:var(--muted);font-size:10.5px;line-height:1.5}
+.groups{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin:16px 0 8px}
+.groups span{background:#fff;border:1.5px solid var(--red);color:var(--red);border-radius:12px;padding:4px 11px;font-weight:850;font-size:12px}
+.trust{color:var(--muted);font-size:11.5px;margin:6px 0 0}
+@media(max-width:520px){.steps{grid-template-columns:1fr}}
+@media(min-width:800px){.how{max-width:600px;margin-left:auto;margin-right:auto}}
+</style>
 <script src="firebase-config.js"></script>
 <script src="raktiva-store.js"></script>
 </head>
@@ -163,7 +177,7 @@ main{min-height:calc(100vh - 62px)}
 <a class="brand" href="#" onclick="showScreen('home');return false">
 <svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="10" fill="white"/><path d="M20 32S5 23 5 14.5C5 7 14 4 20 11c6-7 15-4 15 3.5C35 23 20 32 20 32Z" stroke="#d91025" stroke-width="3.6" stroke-linejoin="round"/><path d="M20 12c-3 5-7 8-7 11a7 7 0 0 0 14 0c0-3-4-6-7-11Z" fill="#d91025"/></svg>
 RAKTIVA</a>
-<button class="lang" id="langBtn" type="button" onclick="toggleLanguage()">English</button>
+<div class="topact"><button class="lang" id="installBtn" type="button">⬇ ইনস্টল</button><button class="lang" id="langBtn" type="button" onclick="toggleLanguage()">English</button></div>
 </header>
 <main>
 <section class="screen active" id="home">
@@ -177,6 +191,14 @@ RAKTIVA</a>
 <button class="choice" onclick="openRegister('requester')"><strong>রক্ত নিন</strong><b>Need Blood</b><small>বিনামূল্যে অ্যাকাউন্ট খুলে রক্তের আবেদন করুন</small></button>
 </div>
 <button class="loginwide" id="loginWideBtn" onclick="openLogin()">লগইন</button>
+<div class="how"><h2>কীভাবে কাজ করে</h2>
+<div class="steps">
+<div class="step"><i>১</i><b>অ্যাকাউন্ট খুলুন</b><small>NID দিয়ে পরিচয় জমা দিন</small></div>
+<div class="step"><i>২</i><b>যাচাই ও অনুমোদন</b><small>অ্যাডমিন তথ্য যাচাই করে অনুমোদন দেন</small></div>
+<div class="step"><i>৩</i><b>রক্ত দিন বা নিন</b><small>অনুমোদিত অনুরোধে সরাসরি যোগাযোগ করুন</small></div>
+</div>
+<div class="groups" aria-hidden="true"><span>A+</span><span>A-</span><span>B+</span><span>B-</span><span>AB+</span><span>AB-</span><span>O+</span><span>O-</span></div>
+<p class="trust">সব রক্তের গ্রুপের রক্তদাতা ও রক্তগ্রহীতা এক জায়গায়। আপনার তথ্য নিরাপদ।</p></div>
 <div class="note">রক্তদানের চূড়ান্ত যোগ্যতা, পরীক্ষা ও ক্রসম্যাচ অবশ্যই হাসপাতাল বা অনুমোদিত ব্লাড ব্যাংকে নিশ্চিত করুন।</div>
 <div class="credit">Yumnela Group-এর একটি উদ্যোগ</div>
 </div>
@@ -226,12 +248,12 @@ RAKTIVA</a>
 </section>
 </main>
 <nav class="bottomnav" id="bottomnav">
-<button class="navitem active" data-screen="donor" onclick="showScreen('donor',this)"><span class="ico">⌂</span>হোম</button>
-<button class="navitem" data-screen="requests" onclick="showScreen('requests',this)"><span class="ico">＋</span>নতুন আবেদন</button>
+<button class="navitem active" data-screen="donor" data-for="donor" onclick="showScreen('donor',this)"><span class="ico">⌂</span>হোম</button>
+<button class="navitem" data-screen="requests" data-for="requester" onclick="showScreen('requests',this)"><span class="ico">✚</span>আমার আবেদন</button>
 <button class="navitem" data-screen="notifications" onclick="showScreen('notifications',this)"><span class="ico">🔔</span>নোটিফিকেশন</button>
 <button class="navitem" data-screen="profile" onclick="showScreen('profile',this)"><span class="ico">☻</span>প্রোফাইল</button>
 </nav>
-<div class="modalback" id="loginModal"><div class="modal"><button class="close" onclick="closeLogin()" aria-label="বন্ধ করুন">×</button><h2>লগইন</h2><p class="sub" style="margin:-8px 0 4px">আবেদনে দেওয়া মোবাইল নম্বরই আপনার Login ID।</p><form id="loginForm"><div class="field"><label>Login ID</label><input required autocomplete="username" inputmode="numeric"></div><div class="field"><label>পাসওয়ার্ড</label><input required type="password" autocomplete="current-password"></div><button class="btn btn-red" style="width:100%;margin-top:10px">লগইন</button></form><div class="note">আপনার তথ্য নিরাপদ সার্ভারে সংরক্ষিত থাকে। মোবাইল নম্বরই আপনার Login ID।</div></div></div>
+<div class="modalback" id="loginModal"><div class="modal"><button class="close" onclick="closeLogin()" aria-label="বন্ধ করুন">×</button><h2>লগইন</h2><p class="sub" style="margin:-8px 0 4px">আবেদনে দেওয়া মোবাইল নম্বরই আপনার Login ID।</p><form id="loginForm"><div class="field"><label>অ্যাকাউন্টের ধরন</label><select id="loginType"><option value="donor">রক্তদাতা (রক্ত দিন)</option><option value="requester">রক্তগ্রহীতা (রক্ত নিন)</option></select></div><div class="field"><label>Login ID</label><input required autocomplete="username" inputmode="numeric"></div><div class="field"><label>পাসওয়ার্ড</label><input required type="password" autocomplete="current-password"></div><button class="btn btn-red" style="width:100%;margin-top:10px">লগইন</button></form><div class="note">আপনার তথ্য নিরাপদ সার্ভারে সংরক্ষিত থাকে। মোবাইল নম্বরই আপনার Login ID।</div></div></div>
 <div class="modalback" id="requestModal"><div class="modal"><button class="close" onclick="closeRequest()" aria-label="বন্ধ করুন">×</button><h2>নতুন রক্তের আবেদন</h2><p class="sub">রক্তের প্রয়োজনের তথ্য দিন</p><form id="requestForm"><div class="field"><label>রক্তের গ্রুপ</label><select required><option value="">নির্বাচন করুন</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></div><div class="field"><label>কত ব্যাগ প্রয়োজন</label><input type="number" min="1" max="50" required></div><div class="field"><label>হাসপাতাল / ঠিকানা</label><input required maxlength="300"></div><div class="field"><label>প্রয়োজনের তারিখ ও সময়</label><input type="datetime-local" required></div><button class="btn btn-red" style="width:100%;margin-top:14px">আবেদন জমা দিন</button></form></div></div>
 <div class="toast" id="toast" role="status"></div>
 <script>
