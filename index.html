@@ -168,6 +168,38 @@ main{min-height:calc(100vh - 62px)}
 @media(max-width:520px){.steps{grid-template-columns:1fr}}
 @media(min-width:800px){.how{max-width:600px;margin-left:auto;margin-right:auto}}
 </style>
+<style>
+/* install button */
+.lang.install{background:linear-gradient(135deg,var(--red2),var(--red));border-color:transparent;font-weight:750;font-size:13px;padding:8px 18px}
+.lang.install:hover{background:#fff;color:var(--red)}
+.lang{min-height:38px;white-space:nowrap}
+/* large round arrow on the two main cards */
+.choice{padding-right:84px}
+.choice:after{content:"";width:50px;height:50px;right:18px;opacity:1;border-radius:50%;background:var(--navy) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12h15M13 5l7 7-7 7'/%3E%3C/svg%3E") center/28px no-repeat;box-shadow:0 8px 18px -8px rgba(0,0,0,.5)}
+.choice.primary:after{background-color:#fff;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d91025' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12h15M13 5l7 7-7 7'/%3E%3C/svg%3E")}
+.choice:hover:after{right:12px}
+/* bottom menu icons */
+.navitem .ico{display:block;width:28px;height:28px}
+.navitem .ico svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.navitem{font-size:11.5px}
+.bottomnav{height:calc(70px + env(safe-area-inset-bottom))}
+.close{width:40px;height:40px;padding:0;font-size:26px;line-height:1}
+/* phones */
+@media(max-width:420px){
+.choice{padding:18px 76px 18px 18px}.choice:after{width:46px;height:46px;right:14px;background-size:26px}
+.topbar{padding:0 12px}.brand{font-size:16px;letter-spacing:1.5px;gap:8px}.topact{gap:6px}.lang{padding:7px 12px}.lang.install{padding:7px 14px}
+}
+@media(max-width:340px){.brand{font-size:14px;letter-spacing:.5px}.brand svg{width:28px;height:28px}.lang,.lang.install{padding:6px 9px;font-size:12px}}
+/* computers */
+@media(min-width:800px){
+body{font-size:15px}
+.choice{padding-right:96px}.choice:after{width:58px;height:58px;right:24px;background-size:32px}
+.how{max-width:none;margin-top:40px}.steps{gap:18px}.step{padding:22px 18px}.step i{width:40px;height:40px;font-size:18px}.step b{font-size:15px}.step small{font-size:12.5px}
+.groups span{font-size:14px;padding:6px 14px}
+#donor .shell,#requests .shell,#notifications .shell,#profile .shell{max-width:720px}
+.bottomnav{height:72px}
+}
+</style>
 <script src="firebase-config.js"></script>
 <script src="raktiva-store.js"></script>
 </head>
@@ -177,7 +209,7 @@ main{min-height:calc(100vh - 62px)}
 <a class="brand" href="#" onclick="showScreen('home');return false">
 <svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="10" fill="white"/><path d="M20 32S5 23 5 14.5C5 7 14 4 20 11c6-7 15-4 15 3.5C35 23 20 32 20 32Z" stroke="#d91025" stroke-width="3.6" stroke-linejoin="round"/><path d="M20 12c-3 5-7 8-7 11a7 7 0 0 0 14 0c0-3-4-6-7-11Z" fill="#d91025"/></svg>
 RAKTIVA</a>
-<div class="topact"><button class="lang" id="installBtn" type="button">⬇ ইনস্টল</button><button class="lang" id="langBtn" type="button" onclick="toggleLanguage()">English</button></div>
+<div class="topact"><button class="lang install" id="installBtn" type="button">ইনস্টল</button><button class="lang" id="langBtn" type="button" onclick="toggleLanguage()">English</button></div>
 </header>
 <main>
 <section class="screen active" id="home">
@@ -248,10 +280,10 @@ RAKTIVA</a>
 </section>
 </main>
 <nav class="bottomnav" id="bottomnav">
-<button class="navitem active" data-screen="donor" data-for="donor" onclick="showScreen('donor',this)"><span class="ico">⌂</span>হোম</button>
-<button class="navitem" data-screen="requests" data-for="requester" onclick="showScreen('requests',this)"><span class="ico">✚</span>আমার আবেদন</button>
-<button class="navitem" data-screen="notifications" onclick="showScreen('notifications',this)"><span class="ico">🔔</span>নোটিফিকেশন</button>
-<button class="navitem" data-screen="profile" onclick="showScreen('profile',this)"><span class="ico">☻</span>প্রোফাইল</button>
+<button class="navitem active" data-screen="donor" data-for="donor" onclick="showScreen('donor',this)"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h5v-6h3v6h5V10"/></svg></span>হোম</button>
+<button class="navitem" data-screen="requests" data-for="requester" onclick="showScreen('requests',this)"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><path d="M12 8v8M8 12h8"/></svg></span>আমার আবেদন</button>
+<button class="navitem" data-screen="notifications" onclick="showScreen('notifications',this)"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V10a6 6 0 0 1 12 0v6l2 2H4z"/><path d="M10 21h4"/></svg></span>নোটিফিকেশন</button>
+<button class="navitem" data-screen="profile" onclick="showScreen('profile',this)"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.500 20c1-4 4-6 7.500-6s6.500 2 7.500 6"/></svg></span>প্রোফাইল</button>
 </nav>
 <div class="modalback" id="loginModal"><div class="modal"><button class="close" onclick="closeLogin()" aria-label="বন্ধ করুন">×</button><h2>লগইন</h2><p class="sub" style="margin:-8px 0 4px">আবেদনে দেওয়া মোবাইল নম্বরই আপনার Login ID।</p><form id="loginForm"><div class="field"><label>অ্যাকাউন্টের ধরন</label><select id="loginType"><option value="donor">রক্তদাতা (রক্ত দিন)</option><option value="requester">রক্তগ্রহীতা (রক্ত নিন)</option></select></div><div class="field"><label>Login ID</label><input required autocomplete="username" inputmode="numeric"></div><div class="field"><label>পাসওয়ার্ড</label><input required type="password" autocomplete="current-password"></div><button class="btn btn-red" style="width:100%;margin-top:10px">লগইন</button></form><div class="note">আপনার তথ্য নিরাপদ সার্ভারে সংরক্ষিত থাকে। মোবাইল নম্বরই আপনার Login ID।</div></div></div>
 <div class="modalback" id="requestModal"><div class="modal"><button class="close" onclick="closeRequest()" aria-label="বন্ধ করুন">×</button><h2>নতুন রক্তের আবেদন</h2><p class="sub">রক্তের প্রয়োজনের তথ্য দিন</p><form id="requestForm"><div class="field"><label>রক্তের গ্রুপ</label><select required><option value="">নির্বাচন করুন</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></div><div class="field"><label>কত ব্যাগ প্রয়োজন</label><input type="number" min="1" max="50" required></div><div class="field"><label>হাসপাতাল / ঠিকানা</label><input required maxlength="300"></div><div class="field"><label>প্রয়োজনের তারিখ ও সময়</label><input type="datetime-local" required></div><button class="btn btn-red" style="width:100%;margin-top:14px">আবেদন জমা দিন</button></form></div></div>
@@ -266,6 +298,7 @@ let toastTimer;
 function toast(t){const x=document.getElementById('toast');x.textContent=T(t);x.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>x.classList.remove('show'),3500)}
 /* ===== Language (বাংলা / English) ===== */
 const EN={
+'ইনস্টল':'Install',
 'প্রতিটি ফোঁটা একটি জীবন বাঁচাতে পারে।':'Every drop can save a life.',
 'রক্ত দিন':'Give Blood','মানবিক উদ্যোগে রক্তদাতা হিসেবে যোগ দিন':'Join our humanitarian mission as a blood donor',
 'রক্ত নিন':'Get Blood','বিনামূল্যে অ্যাকাউন্ট খুলে রক্তের আবেদন করুন':'Open a free account and request blood',
@@ -311,5 +344,5 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelect
 document.addEventListener('click',e=>{const b=e.target.closest('.btn-red,.btn-outline');if(!b)return;const r=b.getBoundingClientRect(),s=Math.max(r.width,r.height),d=document.createElement('span');d.className='ripple';d.style.cssText=`width:${s}px;height:${s}px;left:${e.clientX-r.left-s/2}px;top:${e.clientY-r.top-s/2}px`;b.appendChild(d);setTimeout(()=>d.remove(),600)});
 </script>
 <script src="index-app.js"></script>
-<script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
+<script>if(!window.Capacitor&&"serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 </body></html>
