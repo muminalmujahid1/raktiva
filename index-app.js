@@ -150,8 +150,8 @@ $('loginForm').addEventListener('submit',async e=>{
  if(!validMobile(mobile))return toast(L('Login ID বা পাসওয়ার্ড সঠিক নয়।','Incorrect Login ID or password.'));
  btn.disabled=true;goAfter=true;
  const type=$('loginType').value;
- /* বাছা ধরনটি আগে চেষ্টা হবে; না মিললে অন্য ধরনের অ্যাকাউন্টে চেষ্টা হবে (পুরোনো অ্যাকাউন্টও কাজ করবে) */
- const ids=type==='requester'?[mobile+'-r',mobile]:[mobile,mobile+'-r'];
+ /* শুধু বাছা ধরনের অ্যাকাউন্টেই লগইন হবে; অন্য ধরনে ঢোকা যাবে না */
+ const ids=type==='requester'?[mobile+'-r']:[mobile];
  try{
   let ok=false,last=null;
   for(const id of ids){
