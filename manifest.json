@@ -1,0 +1,16 @@
+{
+  "name": "RAKTIVA Blood Donation",
+  "short_name": "RAKTIVA",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#faf8f7",
+  "theme_color": "#981d2b",
+  "icons": [
+    {
+      "src": "assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
