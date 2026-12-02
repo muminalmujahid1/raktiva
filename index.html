@@ -330,7 +330,10 @@ RAKTIVA</a>
 <div class="shell">
 <div class="card-title"><h2>আমার প্রোফাইল</h2></div>
 <div id="profileBox"></div>
-<div class="card"><button class="btn btn-outline" style="width:100%" onclick="logout()">লগআউট</button></div>
+<div class="card" style="display:flex;flex-direction:column;gap:10px">
+<button type="button" class="btn btn-red" id="shareAppBtn" style="width:100%" onclick="shareRaktivaApp()">📤 অ্যাপটি শেয়ার করুন</button>
+<button class="btn btn-outline" style="width:100%" onclick="logout()">লগআউট</button>
+</div>
 </div>
 </section>
 
@@ -444,6 +447,8 @@ const EN={
 'যোগ্য রক্তদাতা খুঁজুন':'Find Eligible Donors',
 'নোটিফিকেশন':'Notifications',
 'আমার প্রোফাইল':'My Profile',
+'অ্যাপটি শেয়ার করুন':'Share App',
+'অ্যাপের লিংক কপি হয়েছে!':'App link copied!',
 'লগআউট':'Logout',
 'হোম ও পোস্ট':'Home & Posts',
 'দাতা খুঁজুন':'Find Donors',

@@ -498,6 +498,36 @@ window.deleteMyPost=async function(id){
  }catch(err){toast(S.errMsg(err,lang==='en'))}
 };
 
+/* ---------- অ্যাপ শেয়ার ---------- */
+const LIVE_APP_URL='https://muminalmujahid1.github.io/raktiva/';
+const SHARE_URL=window.Capacitor?LIVE_APP_URL:(window.location.origin+window.location.pathname.replace(/[^/]*$/,''));
+window.shareRaktivaApp=async function(){
+ const shareData={
+  title:'RAKTIVA',
+  text:L(
+   'RAKTIVA — রক্ত দিন, জীবন বাঁচান। সহজে রক্তদাতা খুঁজুন এবং রক্তের পোস্ট করুন।',
+   'RAKTIVA — Donate blood, save lives. Find donors and post blood requests easily.'
+  ),
+  url:SHARE_URL
+ };
+
+ if(navigator.share){
+  try{
+   await navigator.share(shareData);
+   return;
+  }catch(err){
+   if(err&&err.name==='AbortError')return;
+  }
+ }
+
+ try{
+  await navigator.clipboard.writeText(`${shareData.text} ${shareData.url}`);
+  toast(L('অ্যাপের লিংক কপি হয়েছে! এখন যেকোনো সোশ্যাল মিডিয়ায় পেস্ট করুন।','App link copied! Paste it on any social media.'));
+ }catch(_){
+  toast(L('লিংক কপি করা যায়নি, ব্রাউজার থেকে লিংক কপি করুন।','Could not copy link automatically.'));
+ }
+};
+
 /* ---------- ইনস্টল ---------- */
 const APK_URL='https://github.com/muminalmujahid1/raktiva-android/releases/latest/download/RAKTIVA.apk';
 let dip=null;const ib=$('installBtn');
