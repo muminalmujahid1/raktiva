@@ -45,6 +45,24 @@ function checkEligibility(user){
  return {eligible:false,nextDate:null,daysLeft:0,incomplete:true};
 }
 
+function canPostGiveBlood(){
+ if(!me)return false;
+ const el=checkEligibility(me);
+ return me.willingToDonate===true && !!el.eligible;
+}
+
+function syncGivePostButton(){
+ const btn=$('givePostBtn');
+ if(!btn)return;
+ const allowed=canPostGiveBlood();
+ btn.disabled=!allowed;
+ btn.classList.toggle('locked',!allowed);
+ btn.setAttribute('aria-disabled',String(!allowed));
+ btn.title=allowed
+  ? L('রক্ত দেওয়ার পোস্ট করুন','Post to donate blood')
+  : L('রক্ত দেওয়ার পোস্ট করতে আগে "আমি রক্ত দিতে আগ্রহী" টিকমার্ক সম্পন্ন করুন','Complete the "I am willing to donate blood" checklist first to post');
+}
+
 /* ---------- Screen & Modal Controls ---------- */
 const _show=showScreen;
 showScreen=function(id,el){
@@ -58,13 +76,22 @@ openLogin=function(){
 };
 window.openPostModal=function(kind){
  if(!me){toast(L('পোস্ট করতে আগে লগইন করুন।','Please log in first to post.'));return}
- switchPostForm(kind||'need');
+ const targetKind=kind||'need';
+ if(targetKind==='give'&&!canPostGiveBlood()){
+  toast(L('রক্ত দেওয়ার পোস্ট করতে আগে "আমি রক্ত দিতে আগ্রহী" টিকমার্ক দিয়ে যোগ্যতা যাচাই সম্পন্ন করুন।','Complete the "I am willing to donate blood" eligibility check first to post.'));
+  return;
+ }
+ switchPostForm(targetKind);
  if(me.blood&&$('givePostBlood'))$('givePostBlood').value=me.blood;
  if((me.upazila||me.district)&&$('givePostArea'))$('givePostArea').value=[me.upazila,me.district].filter(Boolean).join(', ');
  $('postModal').classList.add('open');
 };
 window.switchPostForm=function(kind){
- const isNeed=kind==='need';
+ const isNeed=kind!=='give';
+ if(!isNeed&&!canPostGiveBlood()){
+  toast(L('আপনি এখনো রক্ত দেওয়ার পোস্ট করার জন্য যোগ্য নন।','You are not eligible to create a blood donation post yet.'));
+  return;
+ }
  $('tabNeedBtn').classList.toggle('active',isNeed);
  $('tabGiveBtn').classList.toggle('active',!isNeed);
  $('needBloodForm').style.display=isNeed?'block':'none';
@@ -103,6 +130,7 @@ S.onAuth('user',user=>{
 function renderAll(){
  $('loginWideBtn').textContent=me?T('আমার প্যানেলে যান'):T('লগইন');
  if(!me){
+  syncGivePostButton();
   const cur=document.querySelector('.screen.active');
   if(cur&&AUTHED.includes(cur.id))_show('home');
   document.getElementById('bottomnav').classList.remove('show');
@@ -145,6 +173,7 @@ function renderHeaderAndWilling(){
   chk.disabled=false;
   statusBox.innerHTML='';
  }
+ syncGivePostButton();
 }
 
 function renderPosts(){
@@ -439,7 +468,9 @@ $('needBloodForm').addEventListener('submit',async e=>{
 /* ---------- Create Post: Give Blood ---------- */
 $('giveBloodForm').addEventListener('submit',async e=>{
  e.preventDefault();
- if(!me)return;
+ if(!me||!canPostGiveBlood()){
+  return toast(L('যোগ্যতা যাচাই ছাড়া রক্ত দেওয়ার পোস্ট করা যাবে না।','Blood donation post requires eligible donor status.'));
+ }
  const fd=new FormData(e.target),btn=e.target.querySelector('button');
  btn.disabled=true;
  try{
