@@ -9,6 +9,25 @@ if(!saved){lang='bn'}
 
 let me=null,allPosts=[],allDonors=[],offs=[],registering=false,goAfter=false,feedTab='all';
 window.raktivaLoggedIn=false;
+function saveSession(p){
+ try{
+  localStorage.setItem('raktiva_logged_in','1');
+  if(p)localStorage.setItem('raktiva_cached_me',JSON.stringify(p));
+ }catch(e){}
+}
+function clearSession(){
+ try{
+  localStorage.removeItem('raktiva_logged_in');
+  localStorage.removeItem('raktiva_cached_me');
+ }catch(e){}
+}
+try{
+ if(localStorage.getItem('raktiva_logged_in')==='1'){
+  window.raktivaLoggedIn=true;
+  const raw=localStorage.getItem('raktiva_cached_me');
+  if(raw)me=JSON.parse(raw);
+ }
+}catch(e){}
 
 const L=(bn,en)=>lang==='en'?en:bn;
 const $=id=>document.getElementById(id);
@@ -104,23 +123,30 @@ window.setFeedTab=function(tab,btn){
  renderPosts();
 };
 toggleLanguage=function(){lang=lang==='en'?'bn':'en';try{localStorage.setItem('raktiva_lang',lang)}catch(e){}applyLang();renderAll()};
-window.logout=function(){S.logout('user').catch(()=>{});me=null;window.raktivaLoggedIn=false;showScreen('home');renderAll()};
+window.logout=function(){clearSession();S.logout('user').catch(()=>{});me=null;window.raktivaLoggedIn=false;showScreen('home');renderAll()};
 
 /* ---------- Firebase সংযোগ ---------- */
 function stopAll(){offs.forEach(f=>f());offs=[]}
 S.onAuth('user',user=>{
- stopAll();me=null;allPosts=[];allDonors=[];window.raktivaLoggedIn=false;
- if(!user){renderAll();return}
+ stopAll();
+ if(!user){
+  clearSession();
+  me=null;allPosts=[];allDonors=[];window.raktivaLoggedIn=false;
+  renderAll();return;
+ }
  window.raktivaLoggedIn=true;
  offs.push(S.watchProfile(user.uid,p=>{
   if(!p){
-   me=null;
+   clearSession();
+   me=null;window.raktivaLoggedIn=false;
    if(!registering){toast(L('প্রোফাইল পাওয়া যায়নি। নতুন অ্যাকাউন্ট খুলুন।','Profile not found. Please register.'));S.logout('user').catch(()=>{})}
    renderAll();return;
   }
   me=p;
+  saveSession(p);
   renderAll();
-  if(goAfter){goAfter=false;showScreen('feed')}
+  const cur=document.querySelector('.screen.active');
+  if(goAfter||!cur||cur.id==='home'||cur.id==='register'){goAfter=false;showScreen('feed')}
  },onErr));
  offs.push(S.watchPosts(list=>{allPosts=list;renderPosts();renderNotifs()},onErr));
  offs.push(S.watchDonors(list=>{allDonors=list;renderDonors()},onErr));
@@ -558,5 +584,5 @@ if(nativeApp)nativeApp.addListener('backButton',()=>{
  showScreen('home');
 });
 
-applyLang();renderAll();
+applyLang();if(me){showScreen('feed')}else{renderAll()}
 })();
